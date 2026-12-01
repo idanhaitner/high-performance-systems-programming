@@ -82,8 +82,9 @@ export const SUBJECTS: Subject[] = [
     number: 6,
     part: "parallel",
     title: "Multicore memory and cache coherence",
-    short: "Multicore memory",
-    body: "What happens when several processor cores share memory, and how they keep their private caches from disagreeing.",
+    short: "Cache coherence",
+    body: "Each core keeps its own copies of memory in its own cache. You learn the four labels, Modified, Exclusive, Shared, and Invalid, that keep the copies in agreement, and why threads that write the same block of memory slow each other down.",
+    lecture: 6,
   },
   {
     number: 7,

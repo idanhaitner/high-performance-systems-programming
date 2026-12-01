@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img">
+<style>
+  .t { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #1b1740; }
+  .m { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #4f4a75; }
+  .w { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #ffffff; }
+  .bad { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #b4233f; }
+</style>
+  <rect width="720" height="260" fill="#f7f6ff"/>
+  <text x="24" y="32" class="t" font-size="16" font-weight="700">The four states of one cached copy</text>
+  <g>
+    <rect x="24" y="56" width="156" height="180" rx="10" fill="#ffffff" stroke="#b4233f" stroke-width="2"/>
+    <text x="102" y="100" class="bad" font-size="34" font-weight="700" text-anchor="middle">M</text>
+    <text x="102" y="128" class="t" font-size="15" font-weight="700" text-anchor="middle">Modified</text>
+    <text x="102" y="160" class="m" font-size="13" text-anchor="middle">the only copy,</text>
+    <text x="102" y="178" class="m" font-size="13" text-anchor="middle">changed;</text>
+    <text x="102" y="196" class="m" font-size="13" text-anchor="middle">memory is stale</text>
+  </g>
+  <g>
+    <rect x="198" y="56" width="156" height="180" rx="10" fill="#ffffff" stroke="#2f4fd6" stroke-width="2"/>
+    <text x="276" y="100" fill="#2f4fd6" font-family="Figtree, Heebo, system-ui, sans-serif" font-size="34" font-weight="700" text-anchor="middle">E</text>
+    <text x="276" y="128" class="t" font-size="15" font-weight="700" text-anchor="middle">Exclusive</text>
+    <text x="276" y="160" class="m" font-size="13" text-anchor="middle">the only copy,</text>
+    <text x="276" y="178" class="m" font-size="13" text-anchor="middle">unchanged;</text>
+    <text x="276" y="196" class="m" font-size="13" text-anchor="middle">memory is current</text>
+  </g>
+  <g>
+    <rect x="372" y="56" width="156" height="180" rx="10" fill="#ffffff" stroke="#1f8a5b" stroke-width="2"/>
+    <text x="450" y="100" fill="#1f8a5b" font-family="Figtree, Heebo, system-ui, sans-serif" font-size="34" font-weight="700" text-anchor="middle">S</text>
+    <text x="450" y="128" class="t" font-size="15" font-weight="700" text-anchor="middle">Shared</text>
+    <text x="450" y="160" class="m" font-size="13" text-anchor="middle">maybe one of</text>
+    <text x="450" y="178" class="m" font-size="13" text-anchor="middle">several copies;</text>
+    <text x="450" y="196" class="m" font-size="13" text-anchor="middle">memory is current</text>
+  </g>
+  <g>
+    <rect x="546" y="56" width="156" height="180" rx="10" fill="#ffffff" stroke="#8a86a8" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="624" y="100" class="m" font-size="34" font-weight="700" text-anchor="middle">I</text>
+    <text x="624" y="128" class="t" font-size="15" font-weight="700" text-anchor="middle">Invalid</text>
+    <text x="624" y="160" class="m" font-size="13" text-anchor="middle">no usable copy</text>
+    <text x="624" y="178" class="m" font-size="13" text-anchor="middle">in this cache</text>
+  </g>
+</svg>

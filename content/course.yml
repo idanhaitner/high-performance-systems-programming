@@ -49,6 +49,8 @@ changelog:
     note: Made every lecture's practice much shorter. Each one now has about a dozen steps on the lecture's main ideas, a few questions and four coding exercises, then its lab, with a shorter introduction.
   - date: 2026-11-23
     note: Added Lecture 5, threads in C with Pthreads, together with the fifth practice session (Tutorial 5), as eight lessons on what a thread is, starting and joining threads, passing input and getting results, splitting work into ranges, race conditions, mutexes and deadlock, atomics with barriers and condition variables, and measuring speedup on a full parallel program. The practice has four coding exercises with real threads and a lab that measures speedup on your own computer.
+  - date: 2026-12-01
+    note: Added Lecture 6, cache coherence, as six lessons on why each core's private cache needs a coherence protocol, the four MESI states, how a line changes state, tracing one line through two cores, true and false sharing, and why coherence does not make counter++ atomic. Its practice has coding exercises and a lab that times false sharing on your own computer.
 
 lectures:
   - id: lecture-1
@@ -116,6 +118,20 @@ lectures:
       much faster the threaded program really is.
     topics: [threads-and-processes, creating-threads, thread-arguments, splitting-work, race-conditions, mutexes-and-deadlock, atomics-and-coordination, parallel-speedup]
     session: sessions/lecture-5.md
+  - id: lecture-6
+    number: 6
+    title: Cache coherence
+    summary: >
+      Each core of a processor keeps its own fast copies of memory, so one
+      variable can have several copies at once. This lecture shows how the
+      hardware keeps those copies in agreement: every copy carries one of four
+      labels, Modified, Exclusive, Shared, or Invalid, and the labels change by
+      fixed rules as cores read and write. You trace one block of memory through
+      two cores step by step. Then you see what this costs: when threads write
+      the same block of memory, even different variables in it, the block moves
+      back and forth between the cores and slows them down, and you learn to
+      lay out data so each thread has its own block.
+    topics: [coherence-problem, mesi-states, mesi-transitions, tracing-a-line, false-sharing, coherence-and-atomicity]
 
 sources:
   - path: "Lecture 1 - Introduction.pdf"
@@ -269,6 +285,13 @@ sources:
       - prac-join-order
       - prac-split-ten
       - prac-measure-threads
+  - path: "MESI_Cache_Coherence_x86-64.pptx"
+    type: lecture
+    status: incorporated
+    note: "The coherence problem of private caches, the cache line as the coherence unit, the four MESI states and their properties, processor and snooped transitions and the full event table, a transition walk through read, upgrade, remote read of a modified line and read for ownership, sharing patterns with single and multiple writers, true sharing on an atomic counter, false sharing, and why coherence does not make counter++ atomic."
+    problems:
+      - prac-mesi-trace
+
 topics:
   - id: why-low-level
     file: topics/why-low-level.md
@@ -563,6 +586,48 @@ topics:
     summary: "Measuring how much faster threads made a program, why more threads can be slower, and a full parallel program built and checked step by step."
     exam_weight: taught
     prerequisites: [atomics-and-coordination]
+    unlocks: [coherence-problem]
+  - id: coherence-problem
+    file: topics/coherence-problem.md
+    title: "Many caches, one memory: the coherence problem"
+    summary: "Why one variable can have several copies, one in each core's own cache, what goes wrong when one core changes its copy, and why the hardware keeps whole 64-byte blocks in agreement rather than single variables."
+    exam_weight: taught
+    prerequisites: [parallel-speedup]
+    unlocks: [mesi-states]
+  - id: mesi-states
+    file: topics/mesi-states.md
+    title: "The four MESI states"
+    summary: "The four labels every cached copy carries, Modified, Exclusive, Shared, and Invalid, what each one allows a core to do, and which labels two cores can hold at the same time."
+    exam_weight: taught
+    prerequisites: [coherence-problem]
+    unlocks: [mesi-transitions]
+  - id: mesi-transitions
+    file: topics/mesi-transitions.md
+    title: "How a line changes state"
+    summary: "How caches watch each other's requests, the three kinds of request they send, and the full table of how a copy's label changes when this core or another core reads or writes."
+    exam_weight: taught
+    prerequisites: [mesi-states]
+    unlocks: [tracing-a-line]
+  - id: tracing-a-line
+    file: topics/tracing-a-line.md
+    title: "Following one line through two cores"
+    summary: "A step-by-step method for writing down the label of one block of memory in two caches as the cores read and write it, worked through on a full example."
+    exam_weight: taught
+    prerequisites: [mesi-transitions]
+    unlocks: [false-sharing]
+  - id: false-sharing
+    file: topics/false-sharing.md
+    title: "Sharing patterns: true sharing and false sharing"
+    summary: "Why threads that write the same block of memory slow each other down, even when they write different variables in it, and how to give each thread a block of its own."
+    exam_weight: taught
+    prerequisites: [tracing-a-line]
+    unlocks: [coherence-and-atomicity]
+  - id: coherence-and-atomicity
+    file: topics/coherence-and-atomicity.md
+    title: "Coherence is not atomicity"
+    summary: "Why keeping caches in agreement does not stop two threads from losing an update to a shared counter, and what an atomic add does differently."
+    exam_weight: taught
+    prerequisites: [false-sharing]
     unlocks: []
 
 glossary:
@@ -1067,4 +1132,52 @@ glossary:
   - term: efficiency
     topic: parallel-speedup
     definition: The speedup divided by the number of threads. It is 100% when p threads make a program exactly p times faster.
+  - term: cache coherence
+    topic: coherence-problem
+    definition: The hardware's guarantee that all cores agree on the value of each memory location, even though each core keeps its own cached copies. For each location it allows either one writer or many readers at a time.
+  - term: coherence protocol
+    topic: coherence-problem
+    definition: The set of rules the caches follow to keep their copies in agreement. x86-64 processors use a protocol based on MESI.
+  - term: MESI
+    topic: mesi-states
+    definition: A cache coherence protocol in which every cached copy of a line is in one of four states, Modified, Exclusive, Shared, or Invalid.
+  - term: Modified (M)
+    topic: mesi-states
+    definition: The MESI state of the only current copy of a line, which this core has changed. Memory still holds the old bytes.
+  - term: Exclusive (E)
+    topic: mesi-states
+    definition: The MESI state of the only copy of a line, which nobody has changed, so memory holds the same bytes.
+  - term: Shared (S)
+    topic: mesi-states
+    definition: The MESI state of an unchanged copy of a line that other caches may also hold. A core must ask before writing it.
+  - term: Invalid (I)
+    topic: mesi-states
+    definition: The MESI state of a line this cache has no usable copy of, either because it was never loaded or because another core wrote it.
+  - term: stale
+    topic: mesi-states
+    definition: Out of date. Memory is stale when a cache holds a newer, changed copy of the line.
+  - term: snooping
+    topic: mesi-transitions
+    definition: Each cache watching the requests other cores send for cache lines, so it can react when another core wants a line it holds.
+  - term: read for ownership (RFO)
+    topic: mesi-transitions
+    definition: The request a core sends when it wants to write a line it does not have. It gets the bytes, and every other copy becomes invalid.
+  - term: upgrade
+    topic: mesi-transitions
+    definition: The request a core sends when it holds a line in Shared and wants to write it. No bytes travel; every other copy becomes invalid and the line becomes Modified.
+  - term: ping-pong
+    topic: false-sharing
+    definition: A cache line moving back and forth between cores because each of them keeps writing it.
+  - term: true sharing
+    topic: false-sharing
+    definition: Threads on different cores writing the same variable, so its cache line must move between them on every write.
+  - term: false sharing
+    topic: false-sharing
+    definition: Threads on different cores writing different variables that lie in the same cache line, so the line moves between the cores as if they shared one variable.
+  - term: atomicity
+    topic: coherence-and-atomicity
+    definition: Doing several steps, such as a read, an add, and a write, as one step that no other core can interrupt or see half done.
+  - term: lock prefix
+    topic: coherence-and-atomicity
+    definition: An x86-64 instruction prefix, as in lock inc, that makes the core hold the cache line from the read until the write, so the whole read-modify-write is atomic.
 exams: []
