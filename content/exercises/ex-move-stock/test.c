@@ -1,0 +1,44 @@
+static Bin bin_a = {1, 1000, PTHREAD_MUTEX_INITIALIZER};
+static Bin bin_b = {2, 1000, PTHREAD_MUTEX_INITIALIZER};
+static int moved_ab = 0, moved_ba = 0;
+
+static void *a_to_b(void *arg) {
+    for (int i = 0; i < 20000; i++) moved_ab += move_stock(&bin_a, &bin_b, 3);
+    return arg;
+}
+
+static void *b_to_a(void *arg) {
+    for (int i = 0; i < 20000; i++) moved_ba += move_stock(&bin_b, &bin_a, 2);
+    return arg;
+}
+
+int main(void) {
+    Bin x = {1, 10, PTHREAD_MUTEX_INITIALIZER};
+    Bin y = {2, 5, PTHREAD_MUTEX_INITIALIZER};
+    int r = move_stock(&x, &y, 4);
+    CHECK("one move", r == 1 && x.count == 6 && y.count == 9,
+          "moving 4 from x (10) to y (5) should return 1 and leave 6 and 9, but it returned %d and left %d and %d", r, x.count, y.count);
+
+    r = move_stock(&y, &x, 9);
+    CHECK("the other direction", r == 1 && x.count == 15 && y.count == 0,
+          "moving 9 from y back to x should return 1 and leave x 15 and y 0, but it returned %d and left %d and %d", r, x.count, y.count);
+
+    r = move_stock(&y, &x, 1);
+    CHECK("not enough stock", r == 0 && x.count == 15 && y.count == 0,
+          "y is empty, so moving 1 should return 0 and change nothing, but it returned %d and left x %d and y %d", r, x.count, y.count);
+
+    pthread_t t1, t2;
+    pthread_create(&t1, NULL, a_to_b, NULL);
+    pthread_create(&t2, NULL, b_to_a, NULL);
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+    int want_a = 1000 - 3 * moved_ab + 2 * moved_ba;
+    CHECK("two threads at once", bin_a.count + bin_b.count == 2000 && bin_a.count >= 0 && bin_b.count >= 0 && bin_a.count == want_a,
+          "after both threads, the bins should still hold 2000 items in all, none negative, but they hold %d and %d", bin_a.count, bin_b.count);
+
+    Bin z = {3, 7, PTHREAD_MUTEX_INITIALIZER};
+    r = move_stock(&z, &z, 2);
+    CHECK("same bin", r == 0 && z.count == 7,
+          "moving stock from a bin to itself should return 0 and leave 7, but it returned %d and left %d", r, z.count);
+    return 0;
+}

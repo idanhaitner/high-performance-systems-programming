@@ -63,7 +63,7 @@ Counting in a local variable needs no lock, because nobody else uses it. Only th
 :::exercise ref=ex-private-histogram lesson=mutexes-and-deadlock
 :::
 
-:::exercise ref=ex-ordered-transfer lesson=mutexes-and-deadlock
+:::exercise ref=ex-move-stock lesson=mutexes-and-deadlock
 :::
 
 :::check id=q-fetch-add-ticket lesson=atomics-and-coordination
