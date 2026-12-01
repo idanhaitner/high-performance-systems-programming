@@ -57,7 +57,7 @@ The loop does the same comparisons either way. On sorted data, the test is false
 `x` and `y` both point to `a`. The first line makes `a` = 2 + 2 = 4. The second reads the new `a`: 4 + 4 = 8. A version written as `*x += 2 * (*y)` would give 6, which is why the compiler cannot make that change.
 :::
 
-:::exercise ref=ex-hoist-strlen lesson=compiler-limits
+:::exercise ref=ex-normalize lesson=compiler-limits
 :::
 
 :::check id=q-chain-length lesson=unrolling-and-accumulators
