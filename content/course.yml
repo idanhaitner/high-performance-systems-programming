@@ -134,6 +134,18 @@ lectures:
     topics: [coherence-problem, mesi-states, mesi-transitions, tracing-a-line, false-sharing, coherence-and-atomicity]
     session: sessions/lecture-6.md
 
+reviews:
+  - id: review-1
+    number: 1
+    title: "Data, memory, and pointers"
+    summary: >
+      Mixed questions and two coding exercises on everything in Lectures 1
+      and 2: values and their types, text, records, how a program is built and
+      started, pointers, and asking for memory and giving it back.
+    after: lecture-2
+    covers: [lecture-1, lecture-2]
+    session: sessions/review-1.md
+
 sources:
   - path: "Lecture 1 - Introduction.pdf"
     type: lecture
