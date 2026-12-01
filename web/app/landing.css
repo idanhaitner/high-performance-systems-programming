@@ -313,6 +313,9 @@ body:has(.landing) .reading-progress { display: none; }
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .deck-tab-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* A review is a bridge between two lectures: a slimmer, dashed tab set in from the lecture column. */
+.deck-tab-review { margin-inline-start: 24px; width: calc(100% - 24px); padding-block: 4px; border-style: dashed; border-color: var(--edge); }
+.deck-tab-review .deck-tab-num { width: 36px; height: 36px; border-style: dashed; font-size: 1rem; }
 .deck-tab strong {
   display: -webkit-box;
   overflow: hidden;

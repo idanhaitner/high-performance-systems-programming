@@ -11,7 +11,7 @@ import { loadCourse } from "@/lib/course";
 import { OUTCOMES, PARTS, SUBJECTS } from "@/lib/syllabus";
 import type { Session } from "@/lib/types";
 
-function practiceSummary(session: Session | undefined) {
+function practiceSummary(session: Session | undefined, after = "Do it after the lessons.") {
   if (!session) return "";
   const count = (kind: Session["steps"][number]["kind"]) => session.steps.filter((step) => step.kind === kind).length;
   const parts = [
@@ -20,7 +20,7 @@ function practiceSummary(session: Session | undefined) {
     [count("lab"), "lab", "labs"],
   ] as const;
   const list = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
-  return `${list.join(", ")}. Do it after the lessons.`;
+  return `${list.join(", ")}. ${after}`;
 }
 
 const HEADLINE = ["See why programs", "run fast, starting", "from zero."];
@@ -303,6 +303,14 @@ export default function HomePage() {
               ...lecture,
               practiceSummary: practiceSummary(course.sessions.find((session) => session.id === lecture.sessionId)),
             }))}
+            reviews={(course.reviews ?? []).map((review) => {
+              const session = course.sessions.find((item) => item.id === review.sessionId);
+              return {
+                ...review,
+                stepIds: session?.steps.map((step) => step.id) ?? [],
+                practiceSummary: practiceSummary(session, "Mixed from every lecture it covers."),
+              };
+            })}
             later="More lectures arrive through the semester: how processor cores keep shared memory in agreement, splitting loops across cores with OpenMP, and graphics cards."
           />
         </div>
