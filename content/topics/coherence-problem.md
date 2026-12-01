@@ -42,7 +42,7 @@ The hardware solves this with **cache coherence**. Coherence means that every co
 
 So before core A may write `x`, every other copy of `x` must be thrown away. A copy that has been thrown away is called **invalid**. The next time core B reads `x`, its copy is invalid, so it must fetch the current value, 1.
 
-The set of rules that the caches follow to keep this promise is called a **coherence protocol**. The next lessons teach the protocol x86-64 processors use, called **MESI**.
+The set of rules that the caches follow to keep this promise is called a **coherence protocol**. The next lessons teach **MESI**, the classic coherence protocol. x86-64 processors use extended versions of it: Intel adds a fifth state, and AMD adds a different fifth state. The four MESI states are the core of both.
 
 :::definition id=def-cache-coherence title="Cache coherence" source="MESI_Cache_Coherence_x86-64.pptx"
 **Cache coherence** is the guarantee that all cores agree on the value of each memory location, even though each core keeps its own cached copies. A read always returns the latest value written to that location. The hardware keeps it by allowing, for each location, either one writer or many readers at a time.

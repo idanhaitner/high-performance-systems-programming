@@ -25,7 +25,7 @@ MESI uses exactly these four stickers. Each core's cache keeps one state for eac
 - **M, Modified.** This cache has the only current copy of the line, and it has been changed. Main memory is **stale**, which means out of date: it still holds the old bytes.
 - **E, Exclusive.** This cache has the only copy of the line, and it has not been changed. Memory holds the same bytes, so memory is current.
 - **S, Shared.** This cache has a copy that has not been changed. Other caches may have copies too. Memory is current.
-- **I, Invalid.** This cache has no usable copy. Either the line was never loaded, or it was thrown away because another core wrote it.
+- **I, Invalid.** This cache has no usable copy. Either the line was never loaded, it was thrown out to make room for another line, or it was thrown away because another core wrote it.
 
 :::definition id=def-mesi title="MESI" source="MESI_Cache_Coherence_x86-64.pptx"
 **MESI** is a cache coherence protocol. Each cached copy of a line is in one of four states: **Modified** (only copy, changed, memory stale), **Exclusive** (only copy, unchanged, memory current), **Shared** (possibly one of several unchanged copies, memory current), or **Invalid** (no usable copy).

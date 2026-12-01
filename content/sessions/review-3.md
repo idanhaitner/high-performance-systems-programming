@@ -144,13 +144,13 @@ Copying the structure copies the pointer, not the block it points to, so `a.data
 :::
 
 :::check id=r3-false-sharing-tasks lesson=false-sharing
-Eight worker threads each have a `Task` in one array `Task tasks[8]`. Each `Task` is 40 bytes, and its `partial` field is updated on every turn of the worker's loop. Why can this be much slower than expected, although the result is correct?
+Eight worker threads each have a `Task` in one array `Task tasks[8]`, which starts at a multiple of 64. Each `Task` is 40 bytes, and its `partial` field is updated on every turn of the worker's loop. Why can this be much slower than expected, although the result is correct?
 
 - [x] Tasks are smaller than a 64-byte cache line, so neighbouring tasks share lines, and those lines move between cores on almost every update
 - [ ] Each `Task` must be locked before its `partial` is changed
 - [ ] 40 bytes is not a multiple of 8
 
-Eight 40-byte tasks fill 320 bytes, only 5 lines, so most lines hold parts of two tasks. Each thread writes only its own `partial`, but the line must be in M on the writer's core, so it ping-pongs. Sum into a local variable and store `partial` once at the end, or pad each task to 64 bytes.
+Eight 40-byte tasks fill 320 bytes, only 5 lines, so every line holds parts of two or three tasks. Each thread writes only its own `partial`, but the line must be in M on the writer's core, so it ping-pongs. Sum into a local variable and store `partial` once at the end, or pad each task to 64 bytes.
 :::
 
 :::check id=r3-callback-context lesson=function-pointers
