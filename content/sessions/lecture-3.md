@@ -86,7 +86,7 @@ An allocator hands out memory from an array. A counter starts at 0. Each block s
 The first block starts at 0 and ends at 3. The second one starts at 8, the next multiple of 8, and ends at 18. The third starts at 24, the next multiple of 8 after 18. The counter itself is 25 at the end.
 :::
 
-:::exercise ref=ex-bump-alloc lesson=bump-allocator
+:::exercise ref=ex-arena-align lesson=bump-allocator
 :::
 
 :::lab ref=lab-cache-locality lesson=efficient-c
