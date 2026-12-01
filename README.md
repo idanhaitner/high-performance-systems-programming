@@ -10,13 +10,13 @@ No prior C or systems knowledge is assumed. Every term is explained before it is
 
 ## What's in the course
 
-The course has 5 lectures so far. Read a lecture's lessons first, then do its practice.
+The course has 6 lectures so far. Read a lecture's lessons first, then do its practice.
 
-| | Lecture 1: Data, memory, and running programs | Lecture 2: Memory management | Lecture 3: Memory layout, alignment, and the cache | Lecture 4: Code optimization | Lecture 5: Threads in C |
-| --- | --- | --- | --- | --- | --- |
-| **Lessons** | 8 | 10 | 9 | 7 | 8 |
-| **Coding exercises** | 4 | 4 | 4 | 4 | 4 |
-| **Lab** | Stride timing | Stack limit | Matrix multiplication | Branches and running totals | Measuring thread speedup |
+| | Lecture 1: Data, memory, and running programs | Lecture 2: Memory management | Lecture 3: Memory layout, alignment, and the cache | Lecture 4: Code optimization | Lecture 5: Threads in C | Lecture 6: Cache coherence |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Lessons** | 8 | 10 | 9 | 7 | 8 | 6 |
+| **Coding exercises** | 4 | 4 | 4 | 4 | 4 | 2 |
+| **Lab** | Stride timing | Stack limit | Matrix multiplication | Branches and running totals | Measuring thread speedup | Timing false sharing |
 
 **Lecture 1 lessons**
 
@@ -74,6 +74,15 @@ The course has 5 lectures so far. Read a lecture's lessons first, then do its pr
 6. Locks: mutexes and deadlock
 7. Atomics, and making threads wait for each other
 8. Speedup, and a parallel program from start to end
+
+**Lecture 6 lessons**
+
+1. Many caches, one memory: the coherence problem
+2. The four MESI states
+3. How a line changes state
+4. Following one line through two cores
+5. Sharing patterns: true sharing and false sharing
+6. Coherence is not atomicity
 
 ## How you learn on the site
 

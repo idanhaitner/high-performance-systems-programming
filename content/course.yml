@@ -132,6 +132,7 @@ lectures:
       back and forth between the cores and slows them down, and you learn to
       lay out data so each thread has its own block.
     topics: [coherence-problem, mesi-states, mesi-transitions, tracing-a-line, false-sharing, coherence-and-atomicity]
+    session: sessions/lecture-6.md
 
 sources:
   - path: "Lecture 1 - Introduction.pdf"
