@@ -70,7 +70,7 @@ An array of 1,000 `double`s is added up with eight running totals instead of one
 Each of the eight totals gets every eighth number, so each gets 1,000 / 8 = 125 numbers. The eight chains do not wait for each other, so the longest one has 125 additions.
 :::
 
-:::exercise ref=ex-four-sums lesson=unrolling-and-accumulators
+:::exercise ref=ex-four-maxes lesson=unrolling-and-accumulators
 :::
 
 :::check id=q-one-change lesson=optimization-playbook
