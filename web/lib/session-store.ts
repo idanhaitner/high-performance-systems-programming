@@ -4,8 +4,23 @@ export type SessionState = { step: number; done: string[]; skipped: string[] };
 
 const empty = (): SessionState => ({ step: 0, done: [], skipped: [] });
 
+// Exercises replaced on 2026-12-01 keep the done/skipped marks students saved under the old id.
+export const RENAMED_STEPS: Record<string, string> = {
+  "ex-hoist-strlen": "ex-normalize",
+  "ex-branchless-update": "ex-clamp-pixels",
+  "ex-bump-alloc": "ex-arena-align",
+  "ex-ordered-transfer": "ex-move-stock",
+  "ex-four-sums": "ex-four-maxes",
+  "ex-thread-squares": "ex-word-vowels",
+  "ex-parallel-sum": "ex-count-above",
+  "ex-split-points": "ex-pixel-planes",
+  "ex-reorder-fields": "ex-packet-header",
+};
+
 const strings = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string").map((id) => RENAMED_STEPS[id] ?? id)
+    : [];
 
 function get(key: string): string | null {
   try {

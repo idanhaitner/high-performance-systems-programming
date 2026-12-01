@@ -26,6 +26,20 @@ describe("session state", () => {
     expect(JSON.parse(localStorage.getItem("study:c:session:s1")!)).toEqual(state);
   });
 
+  it("renames old exercise ids so finished steps stay finished", () => {
+    localStorage.setItem(
+      "study:c:session:s1",
+      JSON.stringify({ step: 3, done: ["q1", "ex-four-sums"], skipped: ["ex-hoist-strlen"] }),
+    );
+    expect(readSession("c", "s1")).toEqual({ step: 3, done: ["q1", "ex-four-maxes"], skipped: ["ex-normalize"] });
+  });
+
+  it("leaves ids that were not renamed alone", () => {
+    const state = { step: 1, done: ["ex-swap", "ex-four-maxes"], skipped: [] };
+    writeSession("c", "s1", state);
+    expect(readSession("c", "s1")).toEqual(state);
+  });
+
   it("returns the default for corrupt JSON", () => {
     localStorage.setItem("study:c:session:s1", "{nope");
     expect(readSession("c", "s1")).toEqual({ step: 0, done: [], skipped: [] });
