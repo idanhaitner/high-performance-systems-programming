@@ -44,7 +44,7 @@ A loop counts how many numbers in a big array are above 100, with `if (a[i] > 10
 The loop does the same comparisons either way. On sorted data, the test is false for a long run and then true for a long run, so the branch is easy to predict, and there are almost no pipeline flushes. Sorting is only worth it when you need the data sorted anyway, or when you reuse it many times.
 :::
 
-:::exercise ref=ex-branchless-update lesson=branch-prediction
+:::exercise ref=ex-clamp-pixels lesson=branch-prediction
 :::
 
 :::check id=q-alias-twice lesson=compiler-limits
