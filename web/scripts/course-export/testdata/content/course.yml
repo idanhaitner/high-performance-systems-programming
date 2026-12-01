@@ -13,6 +13,14 @@ lectures:
     summary: One topic.
     topics: [topic-one]
     session: sessions/lecture-1.md
+reviews:
+  - id: review-1
+    number: 1
+    title: Review of lecture 1
+    summary: Mixed questions.
+    after: lecture-1
+    covers: [lecture-1]
+    session: sessions/review-1.md
 sources:
   - path: "Slides.pdf"
     type: lecture
