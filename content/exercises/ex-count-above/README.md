@@ -45,5 +45,5 @@ No number is above the limit, so the answer is 0. Start every thread's count at 
 :::
 
 :::case name="big array"
-A million numbers split across 7 threads, with 6 left over. If you counted 499999, the leftover part was skipped. If the count changes from run to run, threads are adding to one shared counter.
+A million numbers split across 7 threads, with 1 left over. If you counted 499999, the leftover part was skipped. If the count changes from run to run, threads are adding to one shared counter.
 :::

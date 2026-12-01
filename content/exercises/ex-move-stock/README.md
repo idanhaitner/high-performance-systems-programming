@@ -10,7 +10,7 @@ One more case: a worker may ask to move items from a bin into the **same** bin. 
 
 The tests run two threads that move items back and forth between the same two bins thousands of times. A version that freezes makes Run or Submit stop with a time limit.
 
-You are done when Submit shows all five cases passing.
+You are done when Submit shows all six cases passing.
 
 :::example
 **Input:** `x` has id 1 and count 10, `y` has id 2 and count 5. Then `move_stock(&x, &y, 4)`.
@@ -52,6 +52,10 @@ An empty bin cannot give 1 item. Return 0 and leave both counts as they were. If
 Two threads move items in opposite directions at the same time. In the end the two bins must still hold 2000 items in all, and neither may go below 0. If the run stops with a time limit here, the threads froze: lock the smaller `id` first, not `from` first.
 :::
 
+:::case name="check while locked"
+One thread keeps putting single items on a shelf while two others keep taking them off, so the shelf often holds just 1 item. If the shelf went below 0, two threads both saw that 1 item and both took it: the count was checked before the locks were taken. Test `from->count >= qty` only after locking both bins.
+:::
+
 :::case name="same bin"
-Moving from a bin to itself returns 0 and leaves its count as it was. If the run stops with a time limit right after "two threads at once", your code locked the same mutex twice. Return before locking when `from == to`.
+Moving from a bin to itself returns 0 and leaves its count as it was. If the run stops with a time limit right after "check while locked", your code locked the same mutex twice. Return before locking when `from == to`.
 :::
