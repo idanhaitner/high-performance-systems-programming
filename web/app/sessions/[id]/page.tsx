@@ -6,7 +6,7 @@ import { Stepper } from "@/components/session/Stepper";
 import { Mixed } from "@/lib/bidi";
 import { loadCourse } from "@/lib/course";
 import { splitLabPages } from "@/lib/lab-pages";
-import type { Block, Lecture, SessionStep } from "@/lib/types";
+import type { Block, Lecture, Review, SessionStep } from "@/lib/types";
 
 // Next's static export treats an empty list as "missing", so a course with no
 // sessions yet gets one placeholder page that says so.
@@ -15,6 +15,32 @@ const NO_SESSIONS = "none";
 export function generateStaticParams() {
   const ids = loadCourse().sessions.map((session) => ({ id: session.id }));
   return ids.length > 0 ? ids : [{ id: NO_SESSIONS }];
+}
+
+function ReviewIntro({ title, review, covered, summary }: { title: string; review: Review; covered: Lecture[]; summary: string }) {
+  return (
+    <header className="session-intro">
+      <p className="kicker">Review {review.number} · Lectures {covered[0]?.number}–{covered[covered.length - 1]?.number}</p>
+      <h1><Mixed text={title} /></h1>
+      <div className="session-before">
+        <p>
+          <strong>Finish the lectures first.</strong> <Mixed text={review.summary} /> This review has {summary}. The
+          questions are mixed on purpose, so you have to recall which idea fits. Once you get through it, you are
+          ready to move on.
+        </p>
+        <ol className="session-lessons">
+          {covered.map((lecture) => (
+            <li key={lecture.id}>
+              <Link href={`/#${lecture.id}`}>
+                <span>{String(lecture.number).padStart(2, "0")}</span>
+                <Mixed text={lecture.title} />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </header>
+  );
 }
 
 function SessionIntro({ title, lecture, summary }: { title: string; lecture?: Lecture; summary: string }) {
@@ -105,9 +131,17 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     return topic ? { lesson: { id: topic.id, title: topic.title } } : {};
   };
   const rendered = Object.fromEntries(session.steps.map((step) => [step.id, { ...renderStep(step), ...lessonLink(step) }]));
+  const summary = parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(", ");
+  const review = (course.reviews ?? []).find((item) => item.id === session.reviewId);
+  const covered = review ? course.lectures.filter((item) => review.covers.includes(item.id)) : [];
+  const intro = review ? (
+    <ReviewIntro title={session.title} review={review} covered={covered} summary={summary} />
+  ) : (
+    <SessionIntro title={session.title} lecture={lecture} summary={summary} />
+  );
   return (
     <article className="page chapter">
-      <Stepper session={session} courseId={course.id} harness={course.harness} rendered={rendered} lectureNumber={lecture?.number ?? null} intro={<SessionIntro title={session.title} lecture={lecture} summary={parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(", ")} />} />
+      <Stepper session={session} courseId={course.id} harness={course.harness} rendered={rendered} lectureNumber={lecture?.number ?? null} reviewNumber={review?.number ?? null} intro={intro} />
     </article>
   );
 }

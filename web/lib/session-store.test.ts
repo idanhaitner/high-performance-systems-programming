@@ -6,6 +6,7 @@ import {
   readSession,
   readSplit,
   resumeStep,
+  sessionFinished,
   writeCode,
   writeSession,
   writeSplit,
@@ -103,5 +104,23 @@ describe("when localStorage throws", () => {
     expect(() => writeCode("c", "e", "x")).not.toThrow();
     expect(() => writeSplit("c", "n", 0.5)).not.toThrow();
     expect(() => clearCode("c", "e")).not.toThrow();
+  });
+});
+
+describe("sessionFinished", () => {
+  it("is true when every step is done or skipped", () => {
+    expect(sessionFinished(["a", "b"], { step: 0, done: ["a"], skipped: ["b"] })).toBe(true);
+  });
+
+  it("is true when every step was skipped", () => {
+    expect(sessionFinished(["a", "b"], { step: 2, done: [], skipped: ["a", "b"] })).toBe(true);
+  });
+
+  it("is false while one step is neither done nor skipped", () => {
+    expect(sessionFinished(["a", "b"], { step: 2, done: ["a"], skipped: [] })).toBe(false);
+  });
+
+  it("is true for a session with no steps", () => {
+    expect(sessionFinished([], { step: 0, done: [], skipped: [] })).toBe(true);
   });
 });
