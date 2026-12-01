@@ -155,6 +155,16 @@ reviews:
     after: lecture-4
     covers: [lecture-1, lecture-2, lecture-3, lecture-4]
     session: sessions/review-2.md
+  - id: review-3
+    number: 3
+    title: "The whole course so far"
+    summary: >
+      Exam-style questions and two coding exercises on Lectures 1 to 6, most of
+      them from the course's own review tutorial: short pieces of C where you
+      say what they do, whether they are correct, and how fast they can be.
+    after: lecture-6
+    covers: [lecture-1, lecture-2, lecture-3, lecture-4, lecture-5, lecture-6]
+    session: sessions/review-3.md
 
 sources:
   - path: "Lecture 1 - Introduction.pdf"
@@ -314,6 +324,12 @@ sources:
     note: "The coherence problem of private caches, the cache line as the coherence unit, the four MESI states and their properties, processor and snooped transitions and the full event table, a transition walk through read, upgrade, remote read of a modified line and read for ownership, sharing patterns with single and multiple writers, true sharing on an atomic counter, false sharing, and why coherence does not make counter++ atomic."
     problems:
       - prac-mesi-trace
+  - path: "תרגול_6.pdf"
+    type: exercise
+    status: incorporated
+    note: "Tutorial 6: an exam-style review of Lectures 1 to 5. Pointer arithmetic and the one-past-the-end pointer, growing an array safely with realloc, a generic reverse that confused element numbers with byte offsets, row-by-row against column-by-column reading with a 4-line and a 2-line cache, pointer aliasing and restrict, which output orders pthread_join allows, a data race on a shared sum, freeing and dangling pointers, a shallow structure copy, a callback with a context pointer, reordering structure fields to cut padding, a benchmark the compiler can remove, and speedup on a small and a large input."
+    problems:
+      - prac-reverse-bytes
 
 topics:
   - id: why-low-level

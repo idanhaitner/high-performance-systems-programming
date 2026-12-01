@@ -89,6 +89,7 @@ The course has 6 lectures so far. Read a lecture's lessons first, then do its pr
 - **Lessons** explain one idea at a time, with figures and worked examples. Questions sit beside or inside the text.
 - **Practice** walks through a lecture one step at a time: reasoning questions, small code questions, and larger exercises.
 - **Coding exercises** open in an editor in the page. **Run** shows what your code prints, and **Submit** checks it against test cases. Hints and a full solution are there if you get stuck, and an **Assembly** tab shows the machine instructions the compiler made.
+- **Reviews** sit between lectures: after Lecture 2, after Lecture 4, and after Lecture 6. Each one mixes questions from every lecture it covers, so you have to recall which idea fits, and the link back to the lesson appears only after you answer. Getting through a review means you are ready to move on.
 - **Labs** are downloaded as a zip and done on your own computer with `gcc` and `make`. Each one ends with a final exercise that uses the whole lecture.
 - **Search and a glossary** let you look up any term.
 
@@ -154,7 +155,7 @@ high-performance-systems-programming/
 ├── content/                 The course itself
 │   ├── course.yml           Course outline, lecture summaries, changelog, glossary
 │   ├── topics/              One Markdown file per lesson
-│   ├── sessions/            One Markdown file per lecture's practice
+│   ├── sessions/            One Markdown file per lecture's practice or review
 │   ├── exercises/           Browser coding exercises, one folder each
 │   └── labs/                Labs done on your own computer, one folder each
 └── web/                     The Next.js site
