@@ -295,7 +295,7 @@ export default function HomePage() {
           <h2 className="sec-title" id="deck-title">The lessons</h2>
           <p className="sec-intro">
             {lectures.length} {lectures.length === 1 ? "lecture" : "lectures"} and {lessons.length} lessons so far.
-            Pick a lecture to see its lessons and its practice.
+            Pick a lecture to see its lessons and its practice, or a review to check that it all stuck.
           </p>
           <LectureIndex
             courseId={course.id}
