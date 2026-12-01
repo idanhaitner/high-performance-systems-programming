@@ -145,6 +145,16 @@ reviews:
     after: lecture-2
     covers: [lecture-1, lecture-2]
     session: sessions/review-1.md
+  - id: review-2
+    number: 2
+    title: "Memory layout, the cache, and faster code"
+    summary: >
+      Mixed questions and two coding exercises on Lectures 3 and 4, with a few
+      from Lectures 1 and 2: how data sits in memory, how the cache rewards
+      reading in order, and how to measure and speed up code on one core.
+    after: lecture-4
+    covers: [lecture-1, lecture-2, lecture-3, lecture-4]
+    session: sessions/review-2.md
 
 sources:
   - path: "Lecture 1 - Introduction.pdf"
