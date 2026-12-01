@@ -2,7 +2,8 @@ typedef struct {
     unsigned char r, g, b, a;
 } Pixel;
 
-long split_pixels(const Pixel *p, int n, unsigned char *r, unsigned char *g, unsigned char *b, unsigned char *a) {
+long split_pixels(const Pixel *p, int n, unsigned char *r, unsigned char *g, unsigned char *b,
+                  unsigned char *a) {
     for (int i = 0; i < n; i++) {
         r[i] = p[i].r;
         g[i] = p[i].g;

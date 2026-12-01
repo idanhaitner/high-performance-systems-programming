@@ -11,7 +11,8 @@ static void *count_one(void *arg) {
     t->count = 0;
     for (const char *p = t->word; *p != '\0'; p++) {
         char c = (char)tolower((unsigned char)*p);
-        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') t->count++;
+        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')
+            t->count++;
     }
     return NULL;
 }

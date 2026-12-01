@@ -10,7 +10,8 @@ static void *count_range(void *arg) {
     RangeTask *t = arg;
     t->count = 0;
     for (int i = t->start; i < t->end; i++)
-        if (t->a[i] > t->limit) t->count++;
+        if (t->a[i] > t->limit)
+            t->count++;
     return NULL;
 }
 

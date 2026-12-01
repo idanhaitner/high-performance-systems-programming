@@ -49,6 +49,8 @@ changelog:
     note: Made every lecture's practice much shorter. Each one now has about a dozen steps on the lecture's main ideas, a few questions and four coding exercises, then its lab, with a shorter introduction.
   - date: 2026-11-23
     note: Added Lecture 5, threads in C with Pthreads, together with the fifth practice session (Tutorial 5), as eight lessons on what a thread is, starting and joining threads, passing input and getting results, splitting work into ranges, race conditions, mutexes and deadlock, atomics with barriers and condition variables, and measuring speedup on a full parallel program. The practice has four coding exercises with real threads and a lab that measures speedup on your own computer.
+  - date: 2026-12-01
+    note: Replaced nine practice exercises that repeated their lesson's example with new ones that use the same idea somewhere new. They cover normalizing values, clamping pixels, an arena that takes any alignment, moving stock between bins, four running maximums, a thread for each word, counting values above a limit in parallel, splitting pixels into color planes, and a smaller packet header. Saved progress carries over.
 
 lectures:
   - id: lecture-1

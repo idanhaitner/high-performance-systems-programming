@@ -7,7 +7,8 @@ typedef struct {
 } Bin;
 
 int move_stock(Bin *from, Bin *to, int qty) {
-    if (from == to) return 0;
+    if (from == to)
+        return 0;
     Bin *first = from->id < to->id ? from : to;
     Bin *second = from->id < to->id ? to : from;
     pthread_mutex_lock(&first->lock);
