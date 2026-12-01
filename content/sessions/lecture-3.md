@@ -37,7 +37,7 @@ On a typical machine, `char` is 1 byte, `short` is 2, and `int` is 4. Which stru
 In the second one, `a` is followed by 3 padding bytes so that `b` can start at 4, and `c` is followed by 2 padding bytes at the end: 5 padding bytes in all, and the size is 12. The first one has 2 bytes of padding at the end (size 8), and the third has 1 (size 6).
 :::
 
-:::exercise ref=ex-reorder-fields lesson=alignment-and-padding
+:::exercise ref=ex-packet-header lesson=alignment-and-padding
 :::
 
 :::exercise ref=ex-lines-touched lesson=cache-lines
