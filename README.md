@@ -10,13 +10,13 @@ No prior C or systems knowledge is assumed. Every term is explained before it is
 
 ## What's in the course
 
-The course has 5 lectures so far. Read a lecture's lessons first, then do its practice.
+The course has 6 lectures so far. Read a lecture's lessons first, then do its practice.
 
-| | Lecture 1: Data, memory, and running programs | Lecture 2: Memory management | Lecture 3: Memory layout, alignment, and the cache | Lecture 4: Code optimization | Lecture 5: Threads in C |
-| --- | --- | --- | --- | --- | --- |
-| **Lessons** | 8 | 10 | 9 | 7 | 8 |
-| **Coding exercises** | 4 | 4 | 4 | 4 | 4 |
-| **Lab** | Stride timing | Stack limit | Matrix multiplication | Branches and running totals | Measuring thread speedup |
+| | Lecture 1: Data, memory, and running programs | Lecture 2: Memory management | Lecture 3: Memory layout, alignment, and the cache | Lecture 4: Code optimization | Lecture 5: Threads in C | Lecture 6: Cache coherence |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Lessons** | 8 | 10 | 9 | 7 | 8 | 6 |
+| **Coding exercises** | 4 | 4 | 4 | 4 | 4 | 2 |
+| **Lab** | Stride timing | Stack limit | Matrix multiplication | Branches and running totals | Measuring thread speedup | Timing false sharing |
 
 **Lecture 1 lessons**
 
@@ -75,11 +75,21 @@ The course has 5 lectures so far. Read a lecture's lessons first, then do its pr
 7. Atomics, and making threads wait for each other
 8. Speedup, and a parallel program from start to end
 
+**Lecture 6 lessons**
+
+1. Many caches, one memory: the coherence problem
+2. The four MESI states
+3. How a line changes state
+4. Following one line through two cores
+5. Sharing patterns: true sharing and false sharing
+6. Coherence is not atomicity
+
 ## How you learn on the site
 
 - **Lessons** explain one idea at a time, with figures and worked examples. Questions sit beside or inside the text.
 - **Practice** walks through a lecture one step at a time: reasoning questions, small code questions, and larger exercises.
 - **Coding exercises** open in an editor in the page. **Run** shows what your code prints, and **Submit** checks it against test cases. Hints and a full solution are there if you get stuck, and an **Assembly** tab shows the machine instructions the compiler made.
+- **Reviews** sit between lectures: after Lecture 2, after Lecture 4, and after Lecture 6. Each one mixes questions from every lecture it covers, so you have to recall which idea fits, and the link back to the lesson appears only after you answer. Getting through a review means you are ready to move on.
 - **Labs** are downloaded as a zip and done on your own computer with `gcc` and `make`. Each one ends with a final exercise that uses the whole lecture.
 - **Search and a glossary** let you look up any term.
 
@@ -145,7 +155,7 @@ high-performance-systems-programming/
 ├── content/                 The course itself
 │   ├── course.yml           Course outline, lecture summaries, changelog, glossary
 │   ├── topics/              One Markdown file per lesson
-│   ├── sessions/            One Markdown file per lecture's practice
+│   ├── sessions/            One Markdown file per lecture's practice or review
 │   ├── exercises/           Browser coding exercises, one folder each
 │   └── labs/                Labs done on your own computer, one folder each
 └── web/                     The Next.js site

@@ -40,6 +40,7 @@ export function Stepper({
   harness,
   rendered,
   lectureNumber,
+  reviewNumber = null,
   intro,
 }: {
   session: Session;
@@ -47,6 +48,8 @@ export function Stepper({
   harness: string;
   rendered: Record<string, RenderedStep>;
   lectureNumber: number | null;
+  /** Set for a review: its reread link waits until the step is answered, so the student recalls first. */
+  reviewNumber?: number | null;
   intro: ReactNode;
 }) {
   const total = session.steps.length;
@@ -72,6 +75,18 @@ export function Stepper({
   useEffect(() => {
     if (hasExercise) void import("./Editor");
   }, [hasExercise]);
+
+  // Steps the student has answered at least once, right or wrong. A review shows the reread link after that.
+  const [answered, setAnswered] = useState<string[]>([]);
+  useEffect(() => {
+    if (reviewNumber === null) return;
+    const listener = (event: Event) => {
+      const id = (event as CustomEvent<{ id: string }>).detail?.id;
+      if (id) setAnswered((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    };
+    window.addEventListener("study-check", listener);
+    return () => window.removeEventListener("study-check", listener);
+  }, [reviewNumber]);
 
   const shownStep = useRef<number | null>(null);
 
@@ -125,7 +140,7 @@ export function Stepper({
         lectureNumber={lectureNumber}
         where={!ready ? "" : finished ? "All steps seen" : `Step ${state.step + 1} of ${total}`}
         kind={ready && current ? { id: current.kind, label: kindLabel(current) } : undefined}
-        lesson={ready ? lesson : undefined}
+        lesson={ready && (reviewNumber === null || (!!currentId && (state.done.includes(currentId) || answered.includes(currentId)))) ? lesson : undefined}
         canGoBack={ready && state.step > 0}
         onBack={() => go(state.step - 1)}
         onSkip={skip}
@@ -159,7 +174,7 @@ export function Stepper({
         </div>
       ) : (
         <div className="session-step reading-step session-finished">
-          <h2>{lectureNumber ? `Lecture ${lectureNumber} practice finished` : "Practice finished"}</h2>
+          <h2>{reviewNumber ? `Review ${reviewNumber} finished` : lectureNumber ? `Lecture ${lectureNumber} practice finished` : "Practice finished"}</h2>
           <p>{doneCount} done, {skippedCount} skipped.</p>
           {skippedCount > 0 && <p>Skipped steps are striped in the bar above. Click one to go back and try it again.</p>}
           <p><Link href="/#deck">Back to all lectures</Link></p>

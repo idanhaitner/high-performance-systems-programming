@@ -89,7 +89,18 @@ export type SessionStep =
   | { kind: "exercise"; id: string; exercise: Exercise; lesson?: string }
   | { kind: "lab"; id: string; lab: Lab; lesson?: string };
 
-export type Session = { id: string; lectureId: string; title: string; steps: SessionStep[] };
+export type Session = { id: string; lectureId: string; reviewId?: string; title: string; steps: SessionStep[] };
+
+// A review sits after one lecture and mixes questions from the lectures it covers.
+export type Review = {
+  id: string;
+  number: number;
+  title: string;
+  summary: string;
+  after: string;
+  covers: string[];
+  sessionId: string;
+};
 
 export type Course = {
   id: string;
@@ -98,6 +109,7 @@ export type Course = {
   dir: "ltr" | "rtl";
   summary: string;
   lectures: Lecture[];
+  reviews: Review[];
   topics: Topic[];
   glossary: GlossaryEntry[];
   search: SearchHit[];

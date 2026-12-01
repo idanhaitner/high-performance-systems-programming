@@ -44,6 +44,11 @@ export function resumeStep(stepIds: string[], state: SessionState): number {
   return open === -1 ? stepIds.length : open;
 }
 
+// A session is finished once the student got through it: every step done or skipped.
+export function sessionFinished(stepIds: string[], state: SessionState): boolean {
+  return resumeStep(stepIds, state) === stepIds.length;
+}
+
 export function writeSession(courseId: string, sessionId: string, state: SessionState) {
   set(`${storageKey(courseId)}:session:${sessionId}`, JSON.stringify(state));
 }

@@ -1381,17 +1381,18 @@ def _load_lab(directory: Path, rel: str, errors: list):
     return {"id": directory.name, "title": title, "body": blocks, "zip": f"/labs/{directory.name}.zip"}
 
 
-def _load_session(model, lecture_id: str, session_ref: str, errors: list):
+def _load_session(model, owner_key: str, owner_id: str, session_ref: str, errors: list):
+    """Loads a session owned by a lecture or a review; owner_key names the frontmatter key that ties them."""
     rel = norm_rel(session_ref)
     match = re.fullmatch(r"sessions/([a-z0-9]+(?:-[a-z0-9]+)*)\.md", rel)
     if not match:
-        errors.append(f"lecture {lecture_id}: session must be a path like sessions/{lecture_id}.md, found {session_ref!r}")
+        errors.append(f"{owner_key} {owner_id}: session must be a path like sessions/{owner_id}.md, found {session_ref!r}")
         return None
     session_ref = match.group(1)
     path = model["content"] / rel
     label = f"content/{rel}"
     if not path.exists():
-        errors.append(f"lecture {lecture_id}: session file {label} is missing")
+        errors.append(f"{owner_key} {owner_id}: session file {label} is missing")
         return None
     try:
         meta, blocks = parse_topic(_read_text(path))
@@ -1401,8 +1402,8 @@ def _load_session(model, lecture_id: str, session_ref: str, errors: list):
     meta = meta if isinstance(meta, dict) else {}
     if str(meta.get("id") or "") != session_ref:
         errors.append(f"{label}: frontmatter id must be {session_ref}")
-    if str(meta.get("lecture") or "") != lecture_id:
-        errors.append(f"{label}: lecture must be {lecture_id}")
+    if str(meta.get(owner_key) or "") != owner_id:
+        errors.append(f"{label}: {owner_key} must be {owner_id}")
     if not str(meta.get("title") or "").strip():
         errors.append(f"{label}: frontmatter needs title")
     steps = []
@@ -1410,6 +1411,9 @@ def _load_session(model, lecture_id: str, session_ref: str, errors: list):
         where = f"{label}:{block['line']}"
         if block["type"] != "directive" or block["name"] not in {"learn", "check", "exercise", "lab"}:
             errors.append(f"{where}: a session holds only learn, check, exercise, and lab blocks")
+            continue
+        if owner_key == "review" and block["name"] == "lab":
+            errors.append(f"{where}: a review holds no lab")
             continue
         name, attrs = block["name"], block["attrs"]
         ref = str(attrs.get("ref") or "")
@@ -1458,7 +1462,10 @@ def _load_session(model, lecture_id: str, session_ref: str, errors: list):
     ids = [step["id"] for step in steps]
     for step_id in sorted({item for item in ids if ids.count(item) > 1}):
         errors.append(f"{label}: step {step_id} appears more than once")
-    return {"id": session_ref, "lectureId": lecture_id, "title": str(meta.get("title") or ""), "steps": steps}
+    session = {"id": session_ref, "lectureId": owner_id if owner_key == "lecture" else "", "title": str(meta.get("title") or ""), "steps": steps}
+    if owner_key == "review":
+        session["reviewId"] = owner_id
+    return session
 
 
 def load_sessions(model) -> None:
@@ -1489,12 +1496,13 @@ def load_sessions(model) -> None:
     harness = content / "exercises" / "harness.h"
     model["harness"] = _read_text(harness) if harness.is_file() else ""
     model["sessions"] = []
-    lectures = model["course"].get("lectures") if isinstance(model["course"], dict) else None
-    for lecture in lectures if isinstance(lectures, list) else []:
-        if isinstance(lecture, dict) and lecture.get("session"):
-            session = _load_session(model, str(lecture.get("id") or ""), str(lecture["session"]), errors)
-            if session:
-                model["sessions"].append(session)
+    course = model["course"] if isinstance(model["course"], dict) else {}
+    for owner_key, entries in (("lecture", course.get("lectures")), ("review", course.get("reviews"))):
+        for entry in entries if isinstance(entries, list) else []:
+            if isinstance(entry, dict) and entry.get("session"):
+                session = _load_session(model, owner_key, str(entry.get("id") or ""), str(entry["session"]), errors)
+                if session:
+                    model["sessions"].append(session)
 
 
 def _validate_lectures(course, topic_ids, errors):
@@ -1533,6 +1541,46 @@ def _validate_lectures(course, topic_ids, errors):
             seen.append(topic_id)
     if seen != list(topic_ids):
         errors.append("lectures must list every topic once, in syllabus order")
+
+
+def _validate_reviews(course, errors):
+    """Reviews sit between lectures: each names the lecture it follows and the lectures it covers."""
+    reviews = course.get("reviews")
+    if reviews is None:
+        return
+    if not isinstance(reviews, list):
+        errors.append("course.yml reviews must be a list")
+        return
+    lectures = course.get("lectures") if isinstance(course.get("lectures"), list) else []
+    lecture_ids = {str(lecture.get("id")) for lecture in lectures if isinstance(lecture, dict)}
+    seen = set()
+    for index, review in enumerate(reviews):
+        label = f"reviews[{index}]"
+        if not isinstance(review, dict):
+            errors.append(f"{label} must be a mapping")
+            continue
+        review_id = str(review.get("id") or "")
+        if not COURSE_ID_RE.match(review_id):
+            errors.append(f"{label}: id must be a lowercase hyphen slug")
+        elif review_id in seen or review_id in lecture_ids:
+            errors.append(f"duplicate review id {review_id}")
+        seen.add(review_id)
+        for key in ("title", "summary", "session"):
+            if not str(review.get(key) or "").strip():
+                errors.append(f"review {review_id}: {key} is required")
+        number = review.get("number")
+        if not isinstance(number, int) or isinstance(number, bool) or number < 1:
+            errors.append(f"review {review_id}: number must be a positive integer")
+        after = str(review.get("after") or "")
+        if after not in lecture_ids:
+            errors.append(f"review {review_id}: after={after} names no lecture")
+        covers = review.get("covers")
+        if not isinstance(covers, list) or not covers:
+            errors.append(f"review {review_id}: covers must be a non-empty list")
+            covers = []
+        for lecture_id in covers:
+            if str(lecture_id) not in lecture_ids:
+                errors.append(f"review {review_id}: covers={lecture_id} names no lecture")
 
 
 def validate_content(model) -> list[str]:
@@ -1662,6 +1710,7 @@ def validate_content(model) -> list[str]:
                     "List topics in syllabus order."
                 )
     _validate_lectures(course, topic_ids, errors)
+    _validate_reviews(course, errors)
     errors.extend(model.get("session_errors") or [])
 
     attached = set()
