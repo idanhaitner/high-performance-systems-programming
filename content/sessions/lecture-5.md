@@ -37,7 +37,7 @@ All four workers receive `&i`, one address. A worker that reads it late sees wha
 :::exercise ref=ex-word-vowels lesson=thread-arguments
 :::
 
-:::exercise ref=ex-parallel-sum lesson=splitting-work
+:::exercise ref=ex-count-above lesson=splitting-work
 :::
 
 :::check id=q-two-increments lesson=race-conditions
