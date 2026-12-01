@@ -73,7 +73,7 @@ A program stores a million `struct { float x, y, z, mass; }` and often computes 
 A loop that reads only `mass` from an array of structures uses 4 bytes out of every 16, so three quarters of every cache line is wasted. In its own array, all the bytes in each line are masses. Moving `mass` to the front of the structure changes nothing, because the stride is still the size of the whole structure.
 :::
 
-:::exercise ref=ex-split-points lesson=efficient-c
+:::exercise ref=ex-pixel-planes lesson=efficient-c
 :::
 
 :::check id=q-three-blocks lesson=bump-allocator
