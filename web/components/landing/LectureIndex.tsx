@@ -120,18 +120,20 @@ export function LectureIndex({ courseId, lectures, reviews = [], later }: { cour
                   role="tab"
                   id={`${review.id}-tab`}
                   className="deck-tab deck-tab-review"
+                  data-done={finished.includes(review.id) || undefined}
                   aria-selected={index === open}
                   aria-controls={`${review.id}-lessons`}
                   tabIndex={index === open ? 0 : -1}
                   onClick={() => choose(index)}
                   onKeyDown={(event) => onKey(event, index)}
                 >
-                  <span className="deck-tab-num" aria-hidden="true">↺</span>
+                  {/* A checkpoint on the path between two lectures: a marker on a thin line through the number column. */}
+                  <span className="deck-tab-node" aria-hidden="true"><span /></span>
                   <span className="deck-tab-text">
                     <strong>Review {review.number}</strong>
                     <span className="deck-tab-meta">
                       {coverage(review)}
-                      {finished.includes(review.id) && <span className="deck-tab-here">Done</span>}
+                      {finished.includes(review.id) && <span className="sr-only">, Done</span>}
                     </span>
                   </span>
                 </button>
@@ -182,7 +184,7 @@ export function LectureIndex({ courseId, lectures, reviews = [], later }: { cour
         {entries.map((entry, index) => entry.kind === "review" ? (
           <div className="deck-lecture deck-review" role="tabpanel" id={`${entry.review.id}-lessons`} aria-labelledby={`${entry.review.id}-tab`} hidden={index !== open} key={entry.review.id}>
             <header className="deck-head">
-              <span className="deck-badge" aria-hidden="true">↺</span>
+              <span className="deck-badge deck-badge-review" aria-hidden="true"><span /></span>
               <div>
                 <h3>Review {entry.review.number}: <Mixed text={entry.review.title} /></h3>
                 <p><Mixed text={entry.review.summary} /></p>
