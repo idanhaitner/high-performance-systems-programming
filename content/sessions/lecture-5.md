@@ -34,7 +34,7 @@ A loop runs `for (int i = 0; i < 4; i++) pthread_create(&t[i], NULL, worker, &i)
 All four workers receive `&i`, one address. A worker that reads it late sees whatever value the loop has reached by then. Giving each thread its own array element fixes it.
 :::
 
-:::exercise ref=ex-thread-squares lesson=thread-arguments
+:::exercise ref=ex-word-vowels lesson=thread-arguments
 :::
 
 :::exercise ref=ex-parallel-sum lesson=splitting-work
