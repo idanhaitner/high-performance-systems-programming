@@ -3,6 +3,7 @@ id: generic-functions
 title: Functions that work with any type
 sources:
   - "ps3.pdf"
+  - "תרגול_6.pdf"
 ---
 
 The last lessons were about speed: where data sits in memory, and how the order you read it in changes the time. The next three lessons are about **building your own tools** on top of memory. This first one makes a function that works on any type of data, so you do not have to write it again for every type. The next lesson puts that idea inside a structure, and the one after it builds a tiny version of `malloc`.
@@ -233,6 +234,40 @@ The size must be the number of bytes in one `double`, which is `sizeof p`.
 Someone calls `generic_swap(&p, &q, 4);` on the same two `double`s. The result is that {{=only half of each double is swapped|nothing changes|the program does not compile}}.
 
 4 of the 8 bytes trade places, so each variable ends up holding half of its own bytes and half of the other. The compiler cannot see the mistake.
+:::
+:::
+
+:::problem id=prac-reverse-bytes title="Reverse an array of any type" source="תרגול_6.pdf" kind=exercise solution_origin=source
+This function should reverse an array of `n` elements, each `elem_size` bytes long. It swaps the bytes one at a time:
+
+```c
+void reverse(void *base, size_t n, size_t elem_size) {
+    unsigned char *p = base;
+    for (size_t i = 0; i < n / 2; ++i)
+        for (size_t b = 0; b < elem_size; ++b) {
+            unsigned char tmp = p[i + b];
+            p[i + b] = p[n - 1 - i + b];
+            p[n - 1 - i + b] = tmp;
+        }
+}
+```
+
+:::check id=prac-reverse-bytes-q1
+For an array of `char`, where `elem_size` is 1, the function {{=works|fails}}.
+
+With `elem_size` equal to 1, an element's number and its byte offset are the same, so `p[i + b]` is the right byte.
+:::
+
+:::check id=prac-reverse-bytes-q2
+For an array of `int`, where `elem_size` is 4, element `i` starts at byte {{=i * elem_size|i|i + elem_size}}, so `p[i + b]` reads the wrong byte.
+
+`i` counts elements, not bytes. Element `i` starts `i * elem_size` bytes from the start, so the fix is `p[i * elem_size + b]` and `p[(n - 1 - i) * elem_size + b]`.
+:::
+
+:::check id=prac-reverse-bytes-q3
+The function uses `unsigned char *` and not `void *` because {{=adding to a void * is not allowed in standard C|unsigned char is faster|void * cannot point to an array}}.
+
+A `void *` does not say what size its steps are. An `unsigned char *` steps one byte at a time, and it may read any object byte by byte.
 :::
 :::
 

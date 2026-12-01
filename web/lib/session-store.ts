@@ -12,7 +12,7 @@ export const RENAMED_STEPS: Record<string, string> = {
   "ex-ordered-transfer": "ex-move-stock",
   "ex-four-sums": "ex-four-maxes",
   "ex-thread-squares": "ex-word-vowels",
-  "ex-parallel-sum": "ex-count-above",
+  "ex-parallel-sum": "ex-parallel-dot",
   "ex-split-points": "ex-pixel-planes",
   "ex-reorder-fields": "ex-packet-header",
 };
@@ -57,6 +57,11 @@ export function readSession(courseId: string, sessionId: string): SessionState {
 export function resumeStep(stepIds: string[], state: SessionState): number {
   const open = stepIds.findIndex((id) => !state.done.includes(id) && !state.skipped.includes(id));
   return open === -1 ? stepIds.length : open;
+}
+
+// A session is finished once the student got through it: every step done or skipped.
+export function sessionFinished(stepIds: string[], state: SessionState): boolean {
+  return resumeStep(stepIds, state) === stepIds.length;
 }
 
 export function writeSession(courseId: string, sessionId: string, state: SessionState) {

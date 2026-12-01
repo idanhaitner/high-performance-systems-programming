@@ -313,6 +313,33 @@ body:has(.landing) .reading-progress { display: none; }
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .deck-tab-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* A review is a checkpoint on the path between two lectures: a thin line runs down the number column,
+   and a small diamond sits on it. Quiet until chosen; mint with a tick once finished. */
+.deck-tab-review { padding-block: 2px; align-items: center; }
+.deck-tab-review strong { font-size: 0.9375rem; }
+.deck-tab-review .deck-tab-meta { font-size: 0.75rem; line-height: 1rem; }
+.deck-tab-node { position: relative; display: grid; place-items: center; align-self: stretch; width: 44px; min-height: 40px; }
+.deck-tab-node::before { content: ""; position: absolute; inset: -6px auto; inset-inline-start: calc(50% - 1px); width: 2px; border-radius: 2px; background: color-mix(in oklch, var(--edge) 22%, transparent); }
+.deck-tab-node > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--edge);
+  border-radius: 3px;
+  background: var(--card-solid);
+  rotate: 45deg;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), scale 0.2s var(--ease);
+}
+.deck-tab-review[data-done] .deck-tab-node > span { background: var(--mint); }
+.deck-tab-review[data-done] .deck-tab-node > span::after { content: ""; width: 3px; height: 6px; margin-top: -1px; border: solid var(--edge); border-width: 0 2px 2px 0; }
+.deck-tab-review[aria-selected="true"] .deck-tab-node > span { background: var(--accent); border-color: var(--accent); scale: 1.15; box-shadow: 2px -2px 0 var(--coral); }
+.deck-tab-review[aria-selected="true"][data-done] .deck-tab-node > span::after { border-color: var(--on-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .deck-tab-review:hover:not([aria-selected="true"]) .deck-tab-node > span { scale: 1.15; }
+}
+.deck-badge-review > span { width: 22px; height: 22px; border-radius: 5px; background: var(--on-accent); rotate: 45deg; }
 .deck-tab strong {
   display: -webkit-box;
   overflow: hidden;
@@ -527,6 +554,8 @@ body:has(.landing) .reading-progress { display: none; }
   .deck-tabs::-webkit-scrollbar { display: none; }
   .deck-tab { flex: none; width: 15rem; background: color-mix(in oklch, var(--card-solid) 60%, transparent); scroll-snap-align: start; }
   .deck-tab[aria-selected="true"] { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 var(--edge); }
+  .deck-tab-review { width: 10rem; }
+  .deck-tab-node::before { display: none; }
   .deck-soon { margin: 0; padding: 0; border: 0; }
   .deck-soon span { display: none; }
   .deck-lecture { padding: 24px 16px; border-radius: 24px; }

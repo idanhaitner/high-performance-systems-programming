@@ -1,22 +1,18 @@
-static int big[1000000];
-
 int main(void) {
-    int a[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-    int c = count_above(a, 10, 8, 3);
-    CHECK("ten numbers, three threads", c == 2, "2 of the numbers 1 to 10 are above 8, but you counted %d", c);
+    int a[5] = {4, 12, 11, 10, 30};
+    long got = count_above(a, 5, 2, 10);
+    CHECK("small example", got == 3, "should return 3, but returned %ld", got);
 
-    c = count_above(a, 10, 5, 1);
-    CHECK("one thread", c == 5, "5 of the numbers 1 to 10 are above 5, but you counted %d", c);
+    got = count_above(a, 5, 3, 100);
+    CHECK("nothing above", got == 0, "no value is above 100, so it should return 0, but returned %ld", got);
 
-    int b[3] = {50, -4, 70};
-    c = count_above(b, 3, 0, 8);
-    CHECK("more threads than numbers", c == 2, "with 8 threads and 3 numbers {50, -4, 70}, 2 are above 0, but you counted %d", c);
-
-    c = count_above(a, 10, 10, 4);
-    CHECK("none above", c == 0, "no number from 1 to 10 is above 10, but you counted %d", c);
-
-    for (int i = 0; i < 1000000; i++) big[i] = i % 100;
-    c = count_above(big, 1000000, 49, 7);
-    CHECK("big array", c == 500000, "half of the million numbers are above 49, so the count is 500000, but you counted %d", c);
+    static int many[20000];
+    long want = 0;
+    for (int i = 0; i < 20000; i++) {
+        many[i] = (i * 7919) % 1000;
+        if (many[i] > 600) want++;
+    }
+    got = count_above(many, 20000, 8, 600);
+    CHECK("many values", got == want, "should return %ld, but returned %ld", want, got);
     return 0;
 }

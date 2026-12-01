@@ -92,6 +92,19 @@ def main() -> None:
             "sessionId": Path(studylib.norm_rel(lecture["session"])).stem if lecture.get("session") else None,
         })
 
+    reviews = [
+        {
+            "id": str(review.get("id") or ""),
+            "number": review.get("number"),
+            "title": str(review.get("title") or ""),
+            "summary": str(review.get("summary") or "").strip(),
+            "after": str(review.get("after") or ""),
+            "covers": [str(item) for item in review.get("covers") or []],
+            "sessionId": Path(studylib.norm_rel(review["session"])).stem,
+        }
+        for review in course.get("reviews") or []
+    ]
+
     glossary = []
     used = set()
     titles = {topic["id"]: topic["title"] for topic in topics}
@@ -130,6 +143,7 @@ def main() -> None:
             "dir": course.get("dir") or "ltr",
             "summary": str(course.get("summary") or "").strip(),
             "lectures": lectures,
+            "reviews": reviews,
             "topics": topics,
             "glossary": glossary,
             "search": search,

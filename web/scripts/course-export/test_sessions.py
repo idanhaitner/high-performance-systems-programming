@@ -83,6 +83,22 @@ class ExportTests(unittest.TestCase):
         lab = self.session["steps"][5]["lab"]
         self.assertEqual(lab["zip"], "/labs/lab-one.zip")
 
+    def test_review_exported(self):
+        review = self.course["reviews"][0]
+        self.assertEqual(review["id"], "review-1")
+        self.assertEqual(review["sessionId"], "review-1")
+        self.assertEqual(review["after"], "lecture-1")
+        self.assertEqual(review["covers"], ["lecture-1"])
+        self.assertEqual(review["number"], 1)
+
+    def test_review_session(self):
+        session = next(s for s in self.course["sessions"] if s["id"] == "review-1")
+        self.assertEqual(session["reviewId"], "review-1")
+        self.assertEqual(session["lectureId"], "")
+        self.assertEqual([step["kind"] for step in session["steps"]], ["learn", "check"])
+        self.assertEqual(session["steps"][1]["lesson"], "topic-one")
+        self.assertNotIn("reviewId", self.session)
+
 
 class ValidationTests(unittest.TestCase):
     def broken(self, mutate, expect):
@@ -126,6 +142,24 @@ class ValidationTests(unittest.TestCase):
 
     def test_unknown_exercise_ref(self):
         self.broken(self.edit("sessions/lecture-1.md", "ref=add-two", "ref=ghost"), "ghost")
+
+    def test_review_after_unknown(self):
+        self.broken(self.edit("course.yml", "after: lecture-1", "after: lecture-9"), "review-1: after=lecture-9 names no lecture")
+
+    def test_review_covers_unknown(self):
+        self.broken(self.edit("course.yml", "covers: [lecture-1]", "covers: [lecture-1, lecture-7]"), "review-1: covers=lecture-7 names no lecture")
+
+    def test_review_frontmatter_owner(self):
+        self.broken(self.edit("sessions/review-1.md", "review: review-1", "lecture: lecture-1"), "review must be review-1")
+
+    def test_review_no_lab(self):
+        self.broken(self.edit("sessions/review-1.md", "Because.\n:::", "Because.\n:::\n\n:::lab ref=lab-one\n:::"), "a review holds no lab")
+
+    def test_review_duplicate_id(self):
+        self.broken(
+            self.edit("course.yml", "sources:\n", "  - id: review-1\n    number: 2\n    title: Again\n    summary: Again.\n    after: lecture-1\n    covers: [lecture-1]\n    session: sessions/review-1.md\nsources:\n"),
+            "duplicate review id review-1",
+        )
 
     def test_unknown_lab_ref(self):
         self.broken(self.edit("sessions/lecture-1.md", "ref=lab-one", "ref=ghost-lab"), "ghost-lab")

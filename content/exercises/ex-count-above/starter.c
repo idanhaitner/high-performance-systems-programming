@@ -1,5 +1,6 @@
 #include <pthread.h>
+#include <stdatomic.h>
 
-int count_above(const int *a, int n, int limit, int workers) {
+long count_above(const int *a, int n, int workers, int limit) {
     return 0;
 }
