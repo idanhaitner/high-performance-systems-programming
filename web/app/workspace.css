@@ -142,6 +142,10 @@ html:has(.session) .code-hint p { margin: 4px 0; }
 
 html:has(.session) .check-step > .card.check { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 html:has(.session) .check-step .split { flex: 1; }
+html:has(.session) .check-stacked { flex: 1; min-height: 0; overflow: auto; }
+html:has(.session) .check-stacked :is(.question-panel, .check-answers) { height: auto; overflow: visible; }
+html:has(.session) .check-stacked .question-panel { padding-bottom: 8px; }
+html:has(.session) .check-stacked .check-answers { padding-top: 8px; }
 html:has(.session) .check-answers { height: 100%; min-height: 0; overflow: auto; padding: 20px 24px 32px; }
 html:has(.session) .check-answers > * { max-width: 70ch; }
 html:has(.session) .check-answers :not(pre) > code { background: var(--ws-wash); color: var(--ink); }

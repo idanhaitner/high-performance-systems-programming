@@ -218,6 +218,7 @@ export function CheckCard({
   why,
   prompt,
   inText,
+  textOnly = false,
 }: {
   id: string;
   question: React.ReactNode;
@@ -225,6 +226,7 @@ export function CheckCard({
   why: React.ReactNode;
   prompt?: Block[];
   inText?: boolean;
+  textOnly?: boolean;
 }) {
   const frame = useContext(CheckFrameContext);
   const blanks = prompt ? blanksIn(prompt) : [];
@@ -339,6 +341,7 @@ export function CheckCard({
           ),
           results,
           right: graded && hasAnswer && correct,
+          textOnly,
         })
       ) : (
         <>
