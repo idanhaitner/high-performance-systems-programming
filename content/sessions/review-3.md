@@ -42,14 +42,14 @@ Row by row, each row is loaded once and used 16 times: 4 misses. Column by colum
 `J1` prints only after thread 1 has finished, so `W1` must come before `J1`. `W0` may come before or after `J1`, but before `DONE`. The third order has `J1` before `W1`, which the join forbids.
 :::
 
-:::check id=r3-state-after-upgrade lesson=mesi-transitions
-Three cores hold the same line in state S. Core B writes to it. How many valid copies of the line exist right after the write?
+:::check id=r3-readers-after-m lesson=mesi-transitions
+Core A holds a line in state M, and cores B and C hold it in I. Then B reads the line, and after that C reads it. What is true at the end?
 
-- [x] One: B's copy, in state M
-- [ ] Three: all of them, in state S
-- [ ] Three: B in M, the other two in S
+- [x] A, B, and C are all in S, and memory holds the current bytes
+- [ ] A is still in M, B and C are in S, and memory is out of date
+- [ ] A is in I, B and C are in S
 
-To write a line in S, B sends an upgrade. The other two copies become I, and B's becomes M. Only one core may hold a line it can write.
+When B reads, A has the only current bytes, so it sends them, memory is updated, and A and B both move to S. When C reads, the line is already shared and memory is current, so C simply gets a copy in S. Reads never take a copy away from another core.
 :::
 
 :::check id=r3-realloc-fail lesson=realloc-and-strings
@@ -209,12 +209,12 @@ With 4 threads, a large input goes from 12 ms to 4 ms, and a small input of 64 r
 Speedup is the one-thread time divided by the threaded time: 12 / 4 = 3, with efficiency 3 / 4 = 75%, and 0.20 / 0.80 = 0.25. For 64 records, starting and joining threads costs more than the work itself.
 :::
 
-:::check id=r3-silent-write lesson=mesi-states
-In which MESI state can a core write to its copy of a line without sending any message to other caches?
+:::check id=r3-taking-turns lesson=mesi-transitions
+A line starts in state I in core A and core B. The two cores then take turns writing it: A, B, A, B, A, B, six writes in all. How many of the six writes are hits that need no message to the other cache?
 
-- [ ] Only S
-- [x] E or M
-- [ ] Only I
+- [x] 0
+- [ ] 3
+- [ ] 5
 
-In E and M no other cache holds a copy, so there is nobody to tell. A write in E silently changes the state to M. In S, the core must first send an upgrade, and in I it must send a read for ownership.
+Each write finds its own core's copy in I, because the other core's write just threw it away. So every write sends a read for ownership and waits for the line. If A wrote three times and then B wrote three times, only 2 writes would need a message, and the other 4 would be hits.
 :::
