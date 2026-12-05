@@ -51,6 +51,8 @@ changelog:
     note: Added Lecture 5, threads in C with Pthreads, together with the fifth practice session (Tutorial 5), as eight lessons on what a thread is, starting and joining threads, passing input and getting results, splitting work into ranges, race conditions, mutexes and deadlock, atomics with barriers and condition variables, and measuring speedup on a full parallel program. The practice has four coding exercises with real threads and a lab that measures speedup on your own computer.
   - date: 2026-12-01
     note: Added Lecture 6, cache coherence, as six lessons on why each core's private cache needs a coherence protocol, the four MESI states, how a line changes state, tracing one line through two cores, true and false sharing, and why coherence does not make counter++ atomic. Its practice has coding exercises and a lab that times false sharing on your own computer.
+  - date: 2026-12-01
+    note: Replaced nine practice exercises that repeated their lesson's example with new ones that use the same idea somewhere new. They cover normalizing values, clamping pixels, an arena that takes any alignment, moving stock between bins, four running maximums, a thread for each word, a dot product split across threads, splitting pixels into color planes, and a smaller packet header. Saved progress carries over.
 
 lectures:
   - id: lecture-1

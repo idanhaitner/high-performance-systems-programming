@@ -37,7 +37,7 @@ On a typical machine, `char` is 1 byte, `short` is 2, and `int` is 4. Which stru
 In the second one, `a` is followed by 3 padding bytes so that `b` can start at 4, and `c` is followed by 2 padding bytes at the end: 5 padding bytes in all, and the size is 12. The first one has 2 bytes of padding at the end (size 8), and the third has 1 (size 6).
 :::
 
-:::exercise ref=ex-reorder-fields lesson=alignment-and-padding
+:::exercise ref=ex-packet-header lesson=alignment-and-padding
 :::
 
 :::exercise ref=ex-lines-touched lesson=cache-lines
@@ -73,7 +73,7 @@ A program stores a million `struct { float x, y, z, mass; }` and often computes 
 A loop that reads only `mass` from an array of structures uses 4 bytes out of every 16, so three quarters of every cache line is wasted. In its own array, all the bytes in each line are masses. Moving `mass` to the front of the structure changes nothing, because the stride is still the size of the whole structure.
 :::
 
-:::exercise ref=ex-split-points lesson=efficient-c
+:::exercise ref=ex-pixel-planes lesson=efficient-c
 :::
 
 :::check id=q-three-blocks lesson=bump-allocator
@@ -86,7 +86,7 @@ An allocator hands out memory from an array. A counter starts at 0. Each block s
 The first block starts at 0 and ends at 3. The second one starts at 8, the next multiple of 8, and ends at 18. The third starts at 24, the next multiple of 8 after 18. The counter itself is 25 at the end.
 :::
 
-:::exercise ref=ex-bump-alloc lesson=bump-allocator
+:::exercise ref=ex-arena-align lesson=bump-allocator
 :::
 
 :::lab ref=lab-cache-locality lesson=efficient-c

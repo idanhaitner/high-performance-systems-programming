@@ -44,7 +44,7 @@ A loop counts how many numbers in a big array are above 100, with `if (a[i] > 10
 The loop does the same comparisons either way. On sorted data, the test is false for a long run and then true for a long run, so the branch is easy to predict, and there are almost no pipeline flushes. Sorting is only worth it when you need the data sorted anyway, or when you reuse it many times.
 :::
 
-:::exercise ref=ex-branchless-update lesson=branch-prediction
+:::exercise ref=ex-clamp-pixels lesson=branch-prediction
 :::
 
 :::check id=q-alias-twice lesson=compiler-limits
@@ -57,7 +57,7 @@ The loop does the same comparisons either way. On sorted data, the test is false
 `x` and `y` both point to `a`. The first line makes `a` = 2 + 2 = 4. The second reads the new `a`: 4 + 4 = 8. A version written as `*x += 2 * (*y)` would give 6, which is why the compiler cannot make that change.
 :::
 
-:::exercise ref=ex-hoist-strlen lesson=compiler-limits
+:::exercise ref=ex-normalize lesson=compiler-limits
 :::
 
 :::check id=q-chain-length lesson=unrolling-and-accumulators
@@ -70,7 +70,7 @@ An array of 1,000 `double`s is added up with eight running totals instead of one
 Each of the eight totals gets every eighth number, so each gets 1,000 / 8 = 125 numbers. The eight chains do not wait for each other, so the longest one has 125 additions.
 :::
 
-:::exercise ref=ex-four-sums lesson=unrolling-and-accumulators
+:::exercise ref=ex-four-maxes lesson=unrolling-and-accumulators
 :::
 
 :::check id=q-one-change lesson=optimization-playbook
