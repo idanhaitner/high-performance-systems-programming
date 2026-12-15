@@ -1,6 +1,7 @@
 export type Progress = {
   solved: string[];
   last?: string;
+  read?: string[]; // lessons opened, so a lesson with no practice problems can still show as done
 };
 
 export function storageKey(courseId: string) {
@@ -16,6 +17,7 @@ export function readProgress(courseId: string): Progress {
     return {
       solved: Array.isArray(parsed.solved) ? parsed.solved.filter((id) => typeof id === "string") : [],
       last: typeof parsed.last === "string" ? parsed.last : undefined,
+      read: Array.isArray(parsed.read) ? parsed.read.filter((id) => typeof id === "string") : [],
     };
   } catch {
     return { solved: [] };
