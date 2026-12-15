@@ -126,8 +126,10 @@ export function Stepper({
     }));
   };
 
-  const doneCount = session.steps.filter((step) => state.done.includes(step.id)).length;
-  const skippedCount = session.steps.filter((step) => state.skipped.includes(step.id) && !state.done.includes(step.id)).length;
+  // Intro steps teach nothing to answer, so the counts cover only questions and exercises, like the side menu.
+  const answerable = session.steps.filter((step) => step.kind !== "learn");
+  const doneCount = answerable.filter((step) => state.done.includes(step.id)).length;
+  const skippedCount = answerable.filter((step) => state.skipped.includes(step.id) && !state.done.includes(step.id)).length;
   const checks = session.steps.filter((step) => step.kind === "check");
   const checkTitle = `Question ${checks.findIndex((step) => step.id === currentId) + 1} of ${checks.length}`;
   const opening = state.step === 0 && current?.kind === "learn";

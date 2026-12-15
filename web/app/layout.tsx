@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             title={course.title}
             lectures={course.lectures}
             practice={Object.fromEntries(
-              course.sessions.map((session) => [session.id, session.steps.filter((step) => step.kind === "check").map((step) => step.id)]),
+              course.sessions.map((session) => [session.id, session.steps.filter((step) => step.kind !== "learn").map((step) => step.id)]),
             )}
             hits={course.search}
           />

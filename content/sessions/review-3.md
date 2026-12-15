@@ -103,26 +103,6 @@ Two threads each get their own `Task` with a separate index range of a read-only
 Each `partial` belongs to one task, so only one thread writes it. Reading an array nobody changes is safe. Only `*shared_sum` is written by both threads. The fix is to drop that line and add up the `partial` fields in `main` after the joins.
 :::
 
-:::check id=r3-volatile-no-fix lesson=coherence-and-atomicity
-Would declaring the shared sum `volatile` fix a race where two threads run `*shared_sum += x;`?
-
-- [ ] Yes, `volatile` makes every update reach memory, so none is lost
-- [x] No, each update is still a separate read, add, and write, and two threads can still read the same old value
-- [ ] Yes, but only on x86-64
-
-`volatile` only stops the compiler from keeping the value in a register. It does not join the read and the write into one step. Use a mutex, an atomic, or private sums combined after the joins.
-:::
-
-:::check id=r3-dangling-copy lesson=malloc-and-free
-`int *p = malloc(sizeof *p); int *q = p; *p = 9; free(p); p = NULL;` Which statement is true?
-
-- [ ] `q` became `NULL` too, because it was a copy of `p`
-- [x] Reading `*q` now is an error, and so is `free(q)`
-- [ ] The block leaks, because `q` still points to it
-
-`p = NULL` changes only `p`. `q` still holds the old address of a block that was freed, so it is a dangling pointer. The block was freed, so nothing leaks. `free(p)` with `p` now `NULL` would be allowed: it does nothing.
-:::
-
 :::check id=r3-shallow-copy lesson=structures-on-the-heap
 ```c
 typedef struct { int *data; size_t n; } Buffer;
@@ -207,14 +187,4 @@ With 4 threads, a large input goes from 12 ms to 4 ms, and a small input of 64 r
 - [ ] 0.33 for the large input, 4 for the small one
 
 Speedup is the one-thread time divided by the threaded time: 12 / 4 = 3, with efficiency 3 / 4 = 75%, and 0.20 / 0.80 = 0.25. For 64 records, starting and joining threads costs more than the work itself.
-:::
-
-:::check id=r3-taking-turns lesson=mesi-transitions
-A line starts in state I in core A and core B. The two cores then take turns writing it: A, B, A, B, A, B, six writes in all. How many of the six writes are hits that need no message to the other cache?
-
-- [x] 0
-- [ ] 3
-- [ ] 5
-
-Each write finds its own core's copy in I, because the other core's write just threw it away. So every write sends a read for ownership and waits for the line. If A wrote three times and then B wrote three times, only 2 writes would need a message, and the other 4 would be hits.
 :::
