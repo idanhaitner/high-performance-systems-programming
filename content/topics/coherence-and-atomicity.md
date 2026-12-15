@@ -2,7 +2,7 @@
 id: coherence-and-atomicity
 title: "Coherence is not atomicity"
 sources:
-  - "MESI_Cache_Coherence_x86-64.pptx"
+  - "Lecture 6 - MESI Cache Coherence.pptx"
 ---
 
 The previous lessons showed that MESI lets only one core write a cache line at a time. It is tempting to conclude that `counter++` on a shared counter is now safe. This lesson shows why it is not, and what the processor does differently for a real atomic add.
@@ -63,4 +63,4 @@ Caches are always coherent. What `lock` adds is that the read, add, and write ha
 
 ## What comes next
 
-That is the end of Lecture 6. You can now explain why each core's cache needs a coherence protocol, name the four MESI states, trace a line, and recognise true and false sharing. The practice has questions and coding exercises, and a lab where you time false sharing on your own computer.
+You can now explain why each core's cache needs a coherence protocol, name the four MESI states, trace a line, and recognise true and false sharing. The last lesson of this lecture puts all of it to work, together with Lectures 1 to 5, on one realistic program that goes through six versions.

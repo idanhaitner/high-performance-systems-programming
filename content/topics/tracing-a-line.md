@@ -2,7 +2,7 @@
 id: tracing-a-line
 title: "Following one line through two cores"
 sources:
-  - "MESI_Cache_Coherence_x86-64.pptx"
+  - "Lecture 6 - MESI Cache Coherence.pptx"
 ---
 
 The previous lesson listed the rules of MESI in a table. This lesson uses them. You will follow one cache line, holding a variable `x`, as two cores read and write it, and write down the state in each cache after every step. This is exactly the kind of trace an exam asks for.
@@ -54,7 +54,7 @@ One more case. Suppose A holds the line in M, and B, whose copy is invalid, **wr
 
 ## Practice
 
-:::problem id=prac-mesi-trace title="Trace a line through two cores" source="MESI_Cache_Coherence_x86-64.pptx" kind=exercise solution_origin=derived
+:::problem id=prac-mesi-trace title="Trace a line through two cores" source="Lecture 6 - MESI Cache Coherence.pptx" kind=exercise solution_origin=derived
 Two cores, A and B. A line holding `x` starts in state I in both caches. The steps run in this order: B reads `x`, then A reads `x`, then A writes `x`, then B writes `x`.
 
 :::check id=prac-mesi-trace-q1

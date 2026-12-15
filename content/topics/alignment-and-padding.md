@@ -2,7 +2,7 @@
 id: alignment-and-padding
 title: Alignment and padding
 sources:
-  - "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
 ---
 
 In [Structures](topic:structures) you saw that the size of a structure can be bigger than its members added up, because of empty bytes called **padding**. This lesson explains why those bytes exist, where the compiler puts them, how to ask the compiler about them, and how to choose the order of your members so that fewer bytes are wasted.
@@ -154,7 +154,7 @@ Adding up the member sizes to get the size of a structure. Use `sizeof`, and use
 
 ## Practice
 
-:::problem id=prac-record-layout title="Predict the layout" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=source
+:::problem id=prac-record-layout title="Predict the layout" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=source
 Assume `char` is 1 byte, `int` is 4 bytes, and `double` is 8 bytes. Each member starts at a multiple of its own size, and the total size is a multiple of the biggest member. Here is the structure:
 
 ```c
@@ -185,7 +185,7 @@ After putting the members in the order `value`, `id`, `active`, `type`, the size
 :::
 :::
 
-:::problem id=prac-pad-sizes title="Padding or no padding?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-pad-sizes title="Padding or no padding?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 Use the same typical sizes: `char` 1, `short` 2, `int` 4, and the total rounded up to a multiple of the biggest member.
 
 :::check id=prac-pad-sizes-q1

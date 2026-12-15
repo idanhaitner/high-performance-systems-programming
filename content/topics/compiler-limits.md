@@ -2,7 +2,7 @@
 id: compiler-limits
 title: "What the compiler cannot do: hidden effects and aliasing"
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
 ---
 
 In [What the compiler does for you](topic:compiler-optimizations) you saw the compiler rewrite code in clever ways. But it follows one strict rule: **the program must do exactly what you wrote, in every possible case.** If a rewrite would be wrong in even one rare case, the compiler may not make it, even if that case never happens in your program. This lesson shows two common situations where that rule blocks an obvious speed-up, and how you can help.
@@ -81,7 +81,7 @@ Now `g(&a, &a)` with `a = 5`:
 
 Different answers. In `f`, the first line changed `*y` too, because `x` and `y` point to the same `int`. Two pointers that may point to the same memory are said to **alias** each other, and this is called **aliasing**. Since `f` might be called with the same pointer twice, the compiler may not turn `f` into `g`.
 
-:::definition id=def-aliasing title="Aliasing" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+:::definition id=def-aliasing title="Aliasing" source="Lecture 4 - Code Optimization in C.pdf"
 Two pointers **alias** when they point to the same memory, or to overlapping memory. A write through one of them can then change what the other one reads.
 :::
 
@@ -154,7 +154,7 @@ Copying a value into a local variable is often the simplest of all. A local vari
 
 ## Practice
 
-:::problem id=prac-alias-results title="Same pointer twice" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=source
+:::problem id=prac-alias-results title="Same pointer twice" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=source
 `f` is `void f(int *x, int *y) { *x += *y; *x += *y; }`, and `g` is `void g(int *x, int *y) { *x += 2 * (*y); }`.
 
 :::check id=prac-alias-results-q1
@@ -176,7 +176,7 @@ With `int a = 3;`, after `g(&a, &a)`, `a` is {{=9|12|6}}.
 :::
 :::
 
-:::problem id=prac-hoist-or-not title="Can it be read once?" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-hoist-or-not title="Can it be read once?" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 `void update(int n, float *a, const float *b) { for (int i = 0; i < n; i++) a[i] += b[0]; }`
 
 :::check id=prac-hoist-or-not-q1

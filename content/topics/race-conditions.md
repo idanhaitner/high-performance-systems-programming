@@ -3,7 +3,7 @@ id: race-conditions
 title: "Race conditions: when threads share a variable"
 sources:
   - "Lecture 5 - Pthreads in C.pdf"
-  - "Tutorial5.pdf"
+  - "ps5.pdf"
 ---
 
 In the previous lesson every thread wrote only its own memory, and that was safe. This lesson shows what happens when two threads change the **same** variable: the result comes out wrong, and differently wrong on each run. You will see exactly why, and how to find such bugs.

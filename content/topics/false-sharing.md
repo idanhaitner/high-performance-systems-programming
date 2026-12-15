@@ -2,7 +2,7 @@
 id: false-sharing
 title: "Sharing patterns: true sharing and false sharing"
 sources:
-  - "MESI_Cache_Coherence_x86-64.pptx"
+  - "Lecture 6 - MESI Cache Coherence.pptx"
 ---
 
 The previous lesson traced a line moving between two cores. Every move costs time: a message, a wait, and sometimes 64 bytes travelling between caches. This lesson asks when those moves happen often, how they slow threaded programs down, and how to lay out data so they do not.
@@ -61,7 +61,7 @@ The threads never touch each other's variable, so there is no race and no lock i
 
 ![A 64-byte cache line drawn as eight 8-byte slots. x sits in bytes 0 to 7 and y in bytes 8 to 15. Thread A writes only x, thread B writes only y, but the hardware tracks one line, so it moves between the two cores on every write.](../assets/figures/false-sharing.svg)
 
-:::definition id=def-false-sharing title="False sharing" source="MESI_Cache_Coherence_x86-64.pptx"
+:::definition id=def-false-sharing title="False sharing" source="Lecture 6 - MESI Cache Coherence.pptx"
 **False sharing** happens when threads on different cores write different variables that lie in the same cache line. No data is shared, but the line must move between the cores on every write, so the threads slow each other down as if they shared one variable.
 :::
 

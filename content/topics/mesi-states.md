@@ -2,7 +2,7 @@
 id: mesi-states
 title: "The four MESI states"
 sources:
-  - "MESI_Cache_Coherence_x86-64.pptx"
+  - "Lecture 6 - MESI Cache Coherence.pptx"
 ---
 
 The previous lesson showed that each core keeps its own copies of cache lines, and that the hardware must keep those copies in agreement. To do that, every copy of a line in every cache carries a small label called its **state**. This lesson teaches the four states of the **MESI** protocol. The name is just the first letters of the four states.
@@ -27,7 +27,7 @@ MESI uses exactly these four stickers. Each core's cache keeps one state for eac
 - **S, Shared.** This cache has a copy that has not been changed. Other caches may have copies too. Memory is current.
 - **I, Invalid.** This cache has no usable copy. Either the line was never loaded, it was thrown out to make room for another line, or it was thrown away because another core wrote it.
 
-:::definition id=def-mesi title="MESI" source="MESI_Cache_Coherence_x86-64.pptx"
+:::definition id=def-mesi title="MESI" source="Lecture 6 - MESI Cache Coherence.pptx"
 **MESI** is a cache coherence protocol. Each cached copy of a line is in one of four states: **Modified** (only copy, changed, memory stale), **Exclusive** (only copy, unchanged, memory current), **Shared** (possibly one of several unchanged copies, memory current), or **Invalid** (no usable copy).
 :::
 

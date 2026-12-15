@@ -2,7 +2,7 @@
 id: efficient-c
 title: Loop order, layout, and blocking
 sources:
-  - "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
 ---
 
 You now have a model: memory moves in cache lines, a line is used best when you read all of it, and the processor guesses well when your reads follow a pattern. This lesson uses the model on real code. You will see three changes that make a program faster **without changing what it computes** and without changing its big-O cost: the order of the loops, the way records are stored, and working on small blocks.
@@ -198,7 +198,7 @@ Efficient C begins with a concrete model of memory access.
 
 ## Practice
 
-:::problem id=prac-loop-order title="Which order is friendlier?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-loop-order title="Which order is friendlier?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 `double m[1000][1000];` is stored row by row, and a cache line holds 8 `double`s.
 
 :::check id=prac-loop-order-q1
@@ -214,7 +214,7 @@ Each step skips a whole row of 1000 elements. So each read is 8,000 bytes from t
 :::
 :::
 
-:::problem id=prac-matmul-model title="Counting misses in the model" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=source
+:::problem id=prac-matmul-model title="Counting misses in the model" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=source
 Use the simplified model: row-major `double`s, 64-byte lines (8 doubles per line), a large `N`, a cold cache, and no prefetching.
 
 :::check id=prac-matmul-model-q1
@@ -236,7 +236,7 @@ It does not depend on `j`, so it is read once into `aik` and used for all `N` pa
 :::
 :::
 
-:::problem id=prac-tile-fit title="Does the tile fit?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=source
+:::problem id=prac-tile-fit title="Does the tile fit?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=source
 A tile is `BS × BS` doubles (8 bytes each). Blocked matrix multiplication keeps one tile of each of `A`, `B`, and `C` active at a time.
 
 :::check id=prac-tile-fit-q1

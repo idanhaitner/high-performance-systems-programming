@@ -3,7 +3,7 @@ id: creating-threads
 title: Starting a thread and waiting for it
 sources:
   - "Lecture 5 - Pthreads in C.pdf"
-  - "Tutorial5.pdf"
+  - "ps5.pdf"
 ---
 
 The previous lesson said what a thread is. This one writes your first program with two threads. You will start a thread with `pthread_create`, wait for it with `pthread_join`, and see why the order in which threads print can change from one run to the next.
@@ -176,7 +176,7 @@ If you never need a thread's result, you can make it **detached** with `pthread_
 | The join collects the return value | The return value is lost |
 | Kept by the system until joined | Cleaned up as soon as it finishes |
 
-:::problem id=prac-join-order title="What can this program print?" source="Tutorial5.pdf" kind=exercise solution_origin=source
+:::problem id=prac-join-order title="What can this program print?" source="ps5.pdf" kind=exercise solution_origin=source
 `main` creates three threads in a loop, then joins all three in a second loop, then prints `All workers finished`. Each thread prints one line with its number.
 
 :::check id=prac-join-order-q1

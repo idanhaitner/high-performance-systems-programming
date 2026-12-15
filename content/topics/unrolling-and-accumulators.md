@@ -2,7 +2,7 @@
 id: unrolling-and-accumulators
 title: Loop unrolling and multiple accumulators
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
   - "ps4.pdf"
 ---
 
@@ -135,7 +135,7 @@ Measured, adding 16,384 `double`s 2,000 times (about 33 million additions):
 
 **5.29 times faster**, on one core, with the same number of additions.
 
-:::definition id=def-ilp title="Instruction-level parallelism" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+:::definition id=def-ilp title="Instruction-level parallelism" source="Lecture 4 - Code Optimization in C.pdf"
 **Instruction-level parallelism** is a single processor core working on several independent instructions at the same time, in different stages of its pipeline. Code with fewer dependency chains gives it more to work with.
 :::
 
@@ -171,7 +171,7 @@ A `double` rounds after each addition, so a different order can give slightly di
 
 ## Practice
 
-:::problem id=prac-unroll-count title="Counting the overhead" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-unroll-count title="Counting the overhead" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 A loop processes `N = 1,000` elements. Each pass through the loop body does one increment, one comparison, and one jump back.
 
 :::check id=prac-unroll-count-q1
@@ -193,7 +193,7 @@ The main loop covers elements 0 to 999. Elements 1,000, 1,001, and 1,002 are lef
 :::
 :::
 
-:::problem id=prac-accumulator-split title="Which accumulator gets which element?" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-accumulator-split title="Which accumulator gets which element?" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 An array of 10 numbers is added with four accumulators `s0` to `s3`. The main loop steps by 4 and adds `A[i]` to `s0`, `A[i + 1]` to `s1`, `A[i + 2]` to `s2`, and `A[i + 3]` to `s3`. A tail loop adds what is left.
 
 :::check id=prac-accumulator-split-q1

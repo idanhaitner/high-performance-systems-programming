@@ -3,7 +3,7 @@ id: thread-arguments
 title: Giving a thread its input and getting its result
 sources:
   - "Lecture 5 - Pthreads in C.pdf"
-  - "Tutorial5.pdf"
+  - "ps5.pdf"
 ---
 
 The previous lesson started threads that all did the same thing. Real workers need input: which part of the array is theirs, or which number to work on. This lesson passes that input through the one `void *` argument, shows a very common bug when you do it in a loop, and then gets a result back from the thread.

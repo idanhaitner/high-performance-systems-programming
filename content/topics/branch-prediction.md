@@ -2,7 +2,7 @@
 id: branch-prediction
 title: Branches and branch prediction
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
   - "ps4.pdf"
 ---
 
@@ -24,7 +24,7 @@ There are three simple ways to guess:
 
 Take a loop that runs 1,000 times. Its jump back to the top is taken 999 times and not taken once, at the end. Static prediction ("jump back") is wrong only once, at the very end. Dynamic prediction may be wrong the first time, while it has no history, and again at the end. Either way, about 1,000 good guesses for 1 or 2 bad ones. Loops are easy.
 
-:::definition id=def-branch-prediction title="Branch prediction" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+:::definition id=def-branch-prediction title="Branch prediction" source="Lecture 4 - Code Optimization in C.pdf"
 **Branch prediction** is the processor guessing the direction of a branch before the test is finished, so the pipeline can keep working. A **misprediction** is a wrong guess, and it throws away the work done on the wrong path.
 :::
 
@@ -225,7 +225,7 @@ Training PGO on input that does not look like real use. The compiler then speeds
 
 ## Practice
 
-:::problem id=prac-predict-the-pattern title="Will the guess be right?" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-predict-the-pattern title="Will the guess be right?" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 A processor remembers what a branch did last time and guesses it will do the same again. Each line gives the directions a branch takes, in order (T for taken, N for not taken).
 
 :::check id=prac-predict-the-pattern-q1
@@ -241,7 +241,7 @@ The direction changes on every step, so repeating the last one is always the wro
 :::
 :::
 
-:::problem id=prac-branch-or-cmov title="Branch or conditional move?" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=source
+:::problem id=prac-branch-or-cmov title="Branch or conditional move?" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=source
 For each choice, decide whether computing both values and picking one is safe and sensible.
 
 :::check id=prac-branch-or-cmov-q1

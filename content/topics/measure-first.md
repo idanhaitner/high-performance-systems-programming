@@ -2,7 +2,7 @@
 id: measure-first
 title: Measure before you optimize
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
   - "ps4.pdf"
 ---
 
@@ -169,7 +169,7 @@ If you instead make `analyze_records` twice as fast, the program takes {{=62.5 s
 :::
 :::
 
-:::problem id=prac-median-runs title="Reading a benchmark" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-median-runs title="Reading a benchmark" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 Version A was timed five times: 40, 41, 39, 90, 40 milliseconds. Version B was timed five times: 38, 37, 38, 39, 38 milliseconds.
 
 :::check id=prac-median-runs-q1

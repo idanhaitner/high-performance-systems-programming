@@ -2,7 +2,7 @@
 id: cache-mapping
 title: Where a line goes in the cache
 sources:
-  - "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
 ---
 
 A cache is much smaller than main memory, so it cannot keep every line. When a new line arrives, the cache must decide **where** to put it, and later, when you ask for an address, it must find the line quickly. It does both with a simple trick: it reads the address as three pieces. This lesson shows the three pieces, works one address through by hand, and explains the three reasons a miss happens.
@@ -87,7 +87,7 @@ The cache cannot hold what the loop needs, so lines are thrown out before the lo
 
 ## Practice
 
-:::problem id=prac-split-address title="Split an address" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-split-address title="Split an address" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 The cache has 64-byte lines and 16 sets, and is direct-mapped. Look at the address 3199, which is `0x0C7F`.
 
 :::check id=prac-split-address-q1
@@ -109,7 +109,7 @@ The tag is {{=3|1|49}}.
 :::
 :::
 
-:::problem id=prac-conflict-pair title="Which pair collides?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-conflict-pair title="Which pair collides?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 Same cache: 64-byte lines, 16 sets, direct-mapped.
 
 :::check id=prac-conflict-pair-q1

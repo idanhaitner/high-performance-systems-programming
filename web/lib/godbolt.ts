@@ -23,14 +23,19 @@ export class GodboltError extends Error {
   }
 }
 
-export function flagsFor(optimize: boolean): string {
-  if (optimize) return "-std=c17 -Wall -Wextra -Wno-unused-parameter -O2 -g";
-  const base = "-std=c17 -Wall -Wextra -Wno-unused-parameter -O0 -g";
+// Code that uses OpenMP needs -fopenmp, or gcc ignores its #pragma omp lines.
+export const usesOpenMP = (source: string): boolean => /#\s*pragma\s+omp\b|#\s*include\s*<omp\.h>/.test(source);
+const openmp = (on: boolean): string => (on ? " -fopenmp" : "");
+
+export function flagsFor(optimize: boolean, withOpenMP = false): string {
+  if (optimize) return `-std=c17 -Wall -Wextra -Wno-unused-parameter -O2 -g${openmp(withOpenMP)}`;
+  const base = `-std=c17 -Wall -Wextra -Wno-unused-parameter -O0 -g${openmp(withOpenMP)}`;
   return SANITIZE ? `${base} -fsanitize=address,undefined` : base;
 }
 
 // Assembly is for reading, so it never carries the sanitizer instrumentation.
-export const asmFlagsFor = (optimize: boolean): string => `-std=c17 -Wall -Wextra -Wno-unused-parameter ${optimize ? "-O2" : "-O0"} -g`;
+export const asmFlagsFor = (optimize: boolean, withOpenMP = false): string =>
+  `-std=c17 -Wall -Wextra -Wno-unused-parameter ${optimize ? "-O2" : "-O0"} -g${openmp(withOpenMP)}`;
 
 async function post(body: unknown, fetchImpl: typeof fetch): Promise<unknown> {
   const controller = new AbortController();
@@ -64,7 +69,7 @@ export async function runProgram(
     {
       source,
       options: {
-        userArguments: flagsFor(false),
+        userArguments: flagsFor(false, usesOpenMP(source)),
         executeParameters: { args: opts.args ?? [], stdin: opts.stdin ?? "" },
         compilerOptions: { executorRequest: true },
         filters: { execute: true },
@@ -85,7 +90,7 @@ export async function compileAsm(
     {
       source,
       options: {
-        userArguments: asmFlagsFor(opts.optimize),
+        userArguments: asmFlagsFor(opts.optimize, usesOpenMP(source)),
         filters: {
           intel: true,
           labels: true,

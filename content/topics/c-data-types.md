@@ -3,7 +3,7 @@ id: c-data-types
 title: Values and types
 sources:
   - "Lecture 1 - Introduction.pdf"
-  - "ps1 (1).pdf"
+  - "ps1.pdf"
 ---
 
 In the last lesson we saw that numbers live in boxes of a fixed size. This lesson shows how C lets you choose those boxes. You will learn the basic kinds of values in C, how many bytes each takes, how to print and read them, and two places where C behaves differently from a calculator: dividing whole numbers, and storing decimals.
@@ -50,7 +50,7 @@ const int limit = 30;     /* a normal declaration, ends with ';' */
 
 Do not put a `;` at the end of a `#define`. `#define MAX 30;` would paste `30;` everywhere, so `int a[MAX];` becomes `int a[30;];`, which does not compile.
 
-:::definition id=def-const-define title="const and #define" source="ps1 (1).pdf"
+:::definition id=def-const-define title="const and #define" source="ps1.pdf"
 `#define NAME text` makes the preprocessor replace `NAME` with `text` everywhere before compiling. `const type name = value;` makes a variable whose value cannot be changed by assignment.
 :::
 

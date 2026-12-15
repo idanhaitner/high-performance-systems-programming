@@ -3,7 +3,7 @@ id: source-to-process
 title: Programs and processes
 sources:
   - "Lecture 1 - Introduction.pdf"
-  - "ps1 (1).pdf"
+  - "ps1.pdf"
 ---
 
 So far we have written C code. But a computer's processor (the **CPU**) cannot read C. It only understands **machine code**: instructions written as numbers. This lesson follows your program on its journey: from a text file you wrote, to a file of machine code, to a **running program** in memory. Along the way we see where each kind of variable ends up, which ties together everything from the earlier lessons.
@@ -158,7 +158,7 @@ $ ./demo
 
 The linker connects the call to `f` in `main.o` with the code of `f` in `f.o`. If `f.c` were left out of the last command, the linker would stop with an "undefined reference to `f`" error.
 
-:::definition id=def-include-guard title="Header file and include guard" source="ps1 (1).pdf"
+:::definition id=def-include-guard title="Header file and include guard" source="ps1.pdf"
 A header file (`.h`) holds declarations that several `.c` files share through `#include`. An include guard, `#ifndef NAME` / `#define NAME` / `#endif` around its contents, makes sure those contents are pasted only once per `.c` file.
 :::
 
