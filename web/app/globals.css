@@ -330,6 +330,9 @@ main { min-width: 0; }
 .lecture-label-count { color: var(--muted); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lecture-label-count.is-done { color: var(--accent-ink); }
 .lecture-label-title { grid-column: 1; }
+/* A review between two lectures: a dashed card, so it reads as a bridge and not as another lecture. */
+.chapters-nav a.rail-review { display: grid; width: auto; margin: 8px 0; border: 2px dashed var(--line); color: var(--ink); text-decoration: none; }
+.chapters-nav a.rail-review.is-current { border-style: solid; border-color: var(--accent-ink); }
 .lecture-label-chevron {
   grid-column: 2;
   justify-self: end;
