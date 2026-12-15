@@ -35,6 +35,7 @@ export function Rail({
   const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [solved, setSolved] = useState<string[]>([]);
+  const [read, setRead] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const lessons = lectures.flatMap((lecture) => lecture.lessons);
   const inLecture = lectures.find(
@@ -95,7 +96,11 @@ export function Rail({
   }, [open, pathname]);
 
   useEffect(() => {
-    const sync = () => setSolved(readProgress(courseId).solved);
+    const sync = () => {
+      const progress = readProgress(courseId);
+      setSolved(progress.solved);
+      setRead(progress.read ?? []);
+    };
     sync();
     window.addEventListener("study-progress", sync);
     window.addEventListener("storage", sync);
@@ -193,7 +198,7 @@ export function Rail({
                     return (
                       <Link key={lesson.id} href={href} className={current ? "is-current" : ""}>
                         <span className="lesson-thread" aria-hidden="true">
-                          <span style={{ "--fill": checks ? solvedInLesson / checks : 0 } as React.CSSProperties} />
+                          <span style={{ "--fill": checks ? solvedInLesson / checks : read.includes(lesson.id) ? 1 : 0 } as React.CSSProperties} />
                         </span>
                         <span>
                           <Mixed text={lesson.title} />
