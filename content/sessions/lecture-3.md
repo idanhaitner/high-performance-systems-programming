@@ -5,7 +5,7 @@ title: "Lecture 3 practice: memory layout, alignment, and the cache"
 ---
 
 :::learn title="How this practice works"
-This practice goes over the main ideas of the lecture: a few quick questions, a few coding exercises, and one lab at the end that you do on your own computer in VS Code, a free code editor.
+This practice goes over the main ideas of the lecture: a few quick questions, a few coding exercises.
 
 In an exercise, the panel on the left says what the function must do, and you write it on the right. **Run** shows what your code prints, and **Submit** checks it against small tests. If you are stuck, open **Hints** one at a time, or use the **Reread** link to open the step's lesson.
 
@@ -87,7 +87,4 @@ The first block starts at 0 and ends at 3. The second one starts at 8, the next 
 :::
 
 :::exercise ref=ex-arena-align lesson=bump-allocator
-:::
-
-:::lab ref=lab-cache-locality lesson=efficient-c
 :::

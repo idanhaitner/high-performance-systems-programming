@@ -201,4 +201,4 @@ The cache brings whole 64-byte lines, so with one structure per line, 54 of ever
 
 ## What comes next
 
-That is the end of Lecture 6. Its practice has questions, coding exercises, and a lab where you time false sharing on your own computer. The next lecture shows OpenMP, which builds the patterns of version 5, such as private sums combined at the end, dynamic chunks, and barriers between phases, into one-line instructions to the compiler.
+That is the end of Lecture 6. Its practice has questions and coding exercises. The next lecture shows OpenMP, which builds the patterns of version 5, such as private sums combined at the end, dynamic chunks, and barriers between phases, into one-line instructions to the compiler.

@@ -98,7 +98,7 @@ has stride `stride`. In 4-byte `int`s with 64-byte lines, one line holds 16 elem
 
 With stride 1, every byte that arrives is used. With stride 16, 15 out of every 16 ints in each line arrive for nothing. Once the stride reaches 16, every access lands in a new line, and making the stride even bigger does not use the lines any better. It only wastes more.
 
-This is exactly what the stride lab of [Lecture 1](topic:why-low-level) measured: the same work, taking longer, because the program used the cache lines badly.
+This is the stride effect of [Lecture 1](topic:why-low-level): the same work, taking longer, because the program used the cache lines badly.
 
 :::check id=chk-stride-lines
 A loop reads every 4th `int` of a long array (stride 4). One cache line holds 16 `int`s. How many of the 16 values in a line does the loop use?
