@@ -53,6 +53,8 @@ changelog:
     note: Added Lecture 6, cache coherence, as six lessons on why each core's private cache needs a coherence protocol, the four MESI states, how a line changes state, tracing one line through two cores, true and false sharing, and why coherence does not make counter++ atomic. Its practice has coding exercises and a lab that times false sharing on your own computer.
   - date: 2026-12-01
     note: Replaced nine practice exercises that repeated their lesson's example with new ones that use the same idea somewhere new. They cover normalizing values, clamping pixels, an arena that takes any alignment, moving stock between bins, four running maximums, a thread for each word, a dot product split across threads, splitting pixels into color planes, and a smaller packet header. Saved progress carries over.
+  - date: 2026-12-15
+    note: Added Lecture 7, OpenMP, together with the eighth practice session (Tutorial 8), as eight lessons on starting a team of threads with one line, shared and private variables, splitting loops, adding up results with reduction, choosing a schedule for uneven work, critical sections, atomics, and locks, tasks for linked lists and graphs, and a pipelined bubble sort that ends with OpenMP against Pthreads. Its practice has four coding exercises that run on real OpenMP threads. Lecture 6 also gained a closing lesson from the seventh practice session (Tutorial 7) that takes one program through six versions, from a slow first draft to a fast parallel one.
 
 lectures:
   - id: lecture-1
@@ -132,9 +134,23 @@ lectures:
       two cores step by step. Then you see what this costs: when threads write
       the same block of memory, even different variables in it, the block moves
       back and forth between the cores and slows them down, and you learn to
-      lay out data so each thread has its own block.
-    topics: [coherence-problem, mesi-states, mesi-transitions, tracing-a-line, false-sharing, coherence-and-atomicity]
+      lay out data so each thread has its own block. It ends with one program
+      taken through six versions, which puts Lectures 1 to 6 together.
+    topics: [coherence-problem, mesi-states, mesi-transitions, tracing-a-line, false-sharing, coherence-and-atomicity, pulsestream-case-study]
     session: sessions/lecture-6.md
+  - id: lecture-7
+    number: 7
+    title: OpenMP
+    summary: >
+      A shorter way to use the threads of Lecture 5. Instead of writing thread
+      functions by hand, you add one line before a block or a loop, and the
+      compiler runs it on a team of threads. You learn which variables the
+      threads share and which each thread gets a copy of, how to split a loop
+      and add up its results safely, how to hand out uneven work so no thread
+      sits idle, how to let one thread at a time change shared data, and how to
+      run work that has no loop counter, such as walking a linked list.
+    topics: [openmp-parallel-regions, openmp-shared-and-private, openmp-parallel-loops, openmp-reduction, openmp-scheduling, openmp-synchronization, openmp-tasks, pipelined-bubble-sort]
+    session: sessions/lecture-7.md
 
 reviews:
   - id: review-1
@@ -199,7 +215,7 @@ sources:
       - prac-argc-count
       - prac-atoi-role
       - prac-argv-shape
-  - path: "ps1 (1).pdf"
+  - path: "ps1.pdf"
     type: exercise
     status: incorporated
     note: "Tutorial 1: setting up gcc, printf and scanf formats, the input buffer, constants, if and loops, string functions, pointer tips, and programs in several files."
@@ -247,7 +263,7 @@ sources:
       - prac-struct-layout
       - prac-pick-the-tool
       - prac-read-valgrind
-  - path: "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - path: "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
     type: lecture
     status: incorporated
     note: "Byte addresses, contiguous arrays and row-major tables, alignment and padding, cache lines, hits and misses, how an address maps to a set, locality, prefetching, strides, loop interchange, array of structures against structure of arrays, and blocked matrix multiplication."
@@ -278,7 +294,7 @@ sources:
       - prac-bump-trace
       - prac-bump-full
       - prac-bump-padding
-  - path: "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - path: "Lecture 4 - Code Optimization in C.pdf"
     type: lecture
     status: incorporated
     note: "The pipeline and its hazards, static and dynamic branch prediction, conditional moves and when the ternary operator helps, what compilers cannot do because of side effects and aliasing, restrict, optimization levels, index against moving pointer, loop unrolling, multiple accumulators, a staged case study, six optimization exercises, and a playbook."
@@ -312,7 +328,7 @@ sources:
       - prac-race-trace
       - prac-bank-deadlock
       - prac-ticket-order
-  - path: "Tutorial5.pdf"
+  - path: "ps5.pdf"
     type: exercise
     status: incorporated
     note: "Tutorial 5: the thread function, creating and joining a thread and checking its return code, what happens when main does not wait, many threads, passing several values in a structure, which output orders are possible, a parallel record processor with an arena, splitting records into ranges, a context structure per worker, a race on a shared arena found with ThreadSanitizer, one arena per worker, checking against the one-thread checksum, and measured speedup against thread overhead."
@@ -320,18 +336,35 @@ sources:
       - prac-join-order
       - prac-split-ten
       - prac-measure-threads
-  - path: "MESI_Cache_Coherence_x86-64.pptx"
+  - path: "Lecture 6 - MESI Cache Coherence.pptx"
     type: lecture
     status: incorporated
     note: "The coherence problem of private caches, the cache line as the coherence unit, the four MESI states and their properties, processor and snooped transitions and the full event table, a transition walk through read, upgrade, remote read of a modified line and read for ownership, sharing patterns with single and multiple writers, true sharing on an atomic counter, false sharing, and why coherence does not make counter++ atomic."
     problems:
       - prac-mesi-trace
-  - path: "תרגול_6.pdf"
+  - path: "ps6.pdf"
     type: exercise
     status: incorporated
     note: "Tutorial 6: an exam-style review of Lectures 1 to 5. Pointer arithmetic and the one-past-the-end pointer, growing an array safely with realloc, a generic reverse that confused element numbers with byte offsets, row-by-row against column-by-column reading with a 4-line and a 2-line cache, pointer aliasing and restrict, which output orders pthread_join allows, a data race on a shared sum, freeing and dangling pointers, a shallow structure copy, a callback with a context pointer, reordering structure fields to cut padding, a benchmark the compiler can remove, and speedup on a small and a large input."
     problems:
       - prac-reverse-bytes
+  - path: "ps7.html"
+    type: exercise
+    status: incorporated
+    note: "Tutorial 7: one two-phase analytics program over 8,000,000 sensor readings, taken through six versions. An array of padded structures, profiling to find the hot loops, a structure of arrays, restrict, four running sums and a branch-free first phase, a data race found with ThreadSanitizer, a mutex and shared atomics that are slower than one thread because of true sharing, per-thread counters that suffer false sharing, and a final version with local sums, 64-byte aligned slots, two barriers, and dynamic chunks, with measured times for every version."
+    problems:
+      - prac-pulsestream-diagnose
+  - path: "Lecture 7 - OpenMP.pdf"
+    type: lecture
+    status: incorporated
+    note: "OpenMP as compiler directives, the parallel region and fork-join, -fopenmp, thread IDs and team size, barrier, critical, single, the π integral through manual slots, false sharing, padding, a critical sum and reduction with measured times, parallel for and its short form, reduction operators and their starting values, nested loops and collapse, static and dynamic schedules with chunk sizes and load balance, named critical sections, locks and omp_test_lock, atomic and its read, write, capture, and compare forms, a parallel depth-first search with critical, locks, and atomics, a pipelined bubble sort with schedule(static, 1), padded counters, an atomic read against a value kept in a register, per-pass progress counters, and OpenMP against Pthreads."
+  - path: "ps8.pdf"
+    type: exercise
+    status: incorporated
+    note: "Tutorial 8: the parallel region and fork-join, parallel against parallel for, shared, private, firstprivate, and lastprivate with examples and a scoping quiz, static schedules and chunks, static against dynamic on even and uneven work with a measured example, collapse(2), canonical loops and loop-carried dependencies, rewriting a while loop as a for loop, a sum with a data race against reduction, how a reduction combines private copies with the original value, reduction operators, one-pass statistics, tasks for a linked list, the shared(p) bug and its firstprivate(p) fix, and choosing the right construct."
+    problems:
+      - prac-scope-quiz
+      - prac-one-pass-stats
 
 topics:
   - id: why-low-level
@@ -669,6 +702,69 @@ topics:
     summary: "Why keeping caches in agreement does not stop two threads from losing an update to a shared counter, and what an atomic add does differently."
     exam_weight: taught
     prerequisites: [false-sharing]
+    unlocks: [pulsestream-case-study]
+  - id: pulsestream-case-study
+    file: topics/pulsestream-case-study.md
+    title: "One program, six versions: Lectures 1 to 6 in one project"
+    summary: "One program that summarizes millions of sensor readings, made faster step by step: a better memory layout, a faster single core, threads, locks and atomics that turned out slow, a hidden clash over one block of memory, and a final design where every thread keeps to itself."
+    exam_weight: taught
+    prerequisites: [coherence-and-atomicity]
+    unlocks: [openmp-parallel-regions]
+  - id: openmp-parallel-regions
+    file: topics/openmp-parallel-regions.md
+    title: "OpenMP: one line that starts a team of threads"
+    summary: "How one line before a block makes a team of threads run it, how the team starts and ends, how each thread learns its number, and how to make threads wait for each other or let only one of them run a step."
+    exam_weight: taught
+    prerequisites: [pulsestream-case-study]
+    unlocks: [openmp-shared-and-private]
+  - id: openmp-shared-and-private
+    file: topics/openmp-shared-and-private.md
+    title: "Shared and private variables"
+    summary: "Which variables all the threads use together and which ones each thread gets its own copy of, and four words that let you choose, including what each copy holds at the start and what is kept at the end."
+    exam_weight: taught
+    prerequisites: [openmp-parallel-regions]
+    unlocks: [openmp-parallel-loops]
+  - id: openmp-parallel-loops
+    file: topics/openmp-parallel-loops.md
+    title: "Splitting a loop: parallel for"
+    summary: "How to give each thread only part of a loop instead of all of it, which loops can be split this way and which cannot because one step needs another's result, and how to split two nested loops together."
+    exam_weight: taught
+    prerequisites: [openmp-shared-and-private]
+    unlocks: [openmp-reduction]
+  - id: openmp-reduction
+    file: topics/openmp-reduction.md
+    title: "Adding up across threads: from a π program to reduction"
+    summary: "A program that computes π, made parallel four times: with a slot per thread, with a slot per block of memory, with one guarded add per thread, and finally with one clause that gives each thread its own total and combines them at the end."
+    exam_weight: taught
+    prerequisites: [openmp-parallel-loops]
+    unlocks: [openmp-scheduling]
+  - id: openmp-scheduling
+    file: topics/openmp-scheduling.md
+    title: "Schedules: which thread gets which iterations"
+    summary: "Why a loop whose steps cost different amounts can leave threads idle, how to deal the steps out in turn or let threads take more as they finish, and what each choice costs."
+    exam_weight: taught
+    prerequisites: [openmp-reduction]
+    unlocks: [openmp-synchronization]
+  - id: openmp-synchronization
+    file: topics/openmp-synchronization.md
+    title: "One thread at a time: critical, atomic, and locks"
+    summary: "Three ways to let only one thread at a time change shared data, from the simplest to the most flexible, compared on a search through a graph, with rules for waiting as little as possible."
+    exam_weight: taught
+    prerequisites: [openmp-scheduling]
+    unlocks: [openmp-tasks]
+  - id: openmp-tasks
+    file: topics/openmp-tasks.md
+    title: "Tasks: parallel work without a loop counter"
+    summary: "How to run work in parallel when there is no loop to split, such as the nodes of a linked list, by packaging each piece of work for any free thread, and the mistake of letting that work see a pointer that has already moved on."
+    exam_weight: taught
+    prerequisites: [openmp-synchronization]
+    unlocks: [pipelined-bubble-sort]
+  - id: pipelined-bubble-sort
+    file: topics/pipelined-bubble-sort.md
+    title: "A pipelined bubble sort, and OpenMP or Pthreads"
+    summary: "Making a simple sort run in parallel by letting each pass follow right behind the one before, the four bugs that appear on the way, and when to choose OpenMP or hand-written threads."
+    exam_weight: taught
+    prerequisites: [openmp-tasks]
     unlocks: []
 
 glossary:
@@ -1221,4 +1317,94 @@ glossary:
   - term: lock prefix
     topic: coherence-and-atomicity
     definition: An x86-64 instruction prefix, as in lock inc, that makes the core hold the cache line from the read until the write, so the whole read-modify-write is atomic.
+  - term: OpenMP
+    topic: openmp-parallel-regions
+    definition: "A standard way to write parallel C by adding lines that start with #pragma omp. The compiler turns the marked code into code that runs on several threads."
+  - term: "#pragma"
+    topic: openmp-parallel-regions
+    definition: "A line that gives the compiler an instruction. A compiler that does not understand it skips it, so code with OpenMP pragmas still compiles as ordinary one-thread C."
+  - term: "-fopenmp"
+    topic: openmp-parallel-regions
+    definition: "The gcc option that turns on OpenMP. Without it, gcc ignores every #pragma omp line."
+  - term: parallel region
+    topic: openmp-parallel-regions
+    definition: "The block after #pragma omp parallel. Every thread of a team runs all of it, and the team waits for every thread at its end."
+  - term: team
+    topic: openmp-parallel-regions
+    definition: "The group of threads that runs a parallel region together. The main thread is always number 0 in its team."
+  - term: fork-join
+    topic: openmp-parallel-regions
+    definition: "The pattern where one main thread starts a team of threads for a parallel part (the fork), and the team ends when every thread has finished it (the join)."
+  - term: structured block
+    topic: openmp-parallel-regions
+    definition: "A block of code with one way in at the top and one way out at the bottom. OpenMP only accepts structured blocks, so you cannot jump out of one with return or break."
+  - term: clause
+    topic: openmp-shared-and-private
+    definition: "An extra word on a #pragma omp line that changes how it works, such as private(x) or reduction(+:sum)."
+  - term: shared variable
+    topic: openmp-shared-and-private
+    definition: "A variable that all the threads of a team use as one copy. A variable declared before a parallel region is shared unless you say otherwise."
+  - term: private variable
+    topic: openmp-shared-and-private
+    definition: "A variable of which each thread has its own copy. A variable declared inside a parallel region is private. The clause private(x) gives each thread a new copy of x with no starting value."
+  - term: firstprivate
+    topic: openmp-shared-and-private
+    definition: "A clause that gives each thread its own copy of a variable, starting with the value the variable had before the region."
+  - term: lastprivate
+    topic: openmp-shared-and-private
+    definition: "A clause on a split loop that gives each thread its own copy of a variable and, after the loop, copies out the value from the last iteration in loop order."
+  - term: work sharing
+    topic: openmp-parallel-loops
+    definition: "Splitting the work of one loop among the threads of a team, so that each iteration runs once instead of once per thread."
+  - term: canonical loop
+    topic: openmp-parallel-loops
+    definition: "A for loop simple enough for OpenMP to split: one counter that starts at a value, is compared with a fixed limit, and changes by a fixed step, with no break."
+  - term: loop-carried dependency
+    topic: openmp-parallel-loops
+    definition: "When one iteration of a loop needs a value that another iteration of the same loop writes. Such a loop gives wrong answers if its iterations are simply split among threads."
+  - term: prefix sum
+    topic: openmp-parallel-loops
+    definition: "An array of running totals, where each element becomes the sum of all elements up to it. Computing it in a plain loop has a loop-carried dependency."
+  - term: collapse
+    topic: openmp-parallel-loops
+    definition: "A clause, as in collapse(2), that joins nested loops into one longer loop so that their iterations can be split among more threads."
+  - term: reduction
+    topic: openmp-reduction
+    definition: "Combining many values into one with an operation such as + or max. The clause reduction(+:sum) gives each thread a private sum and adds them all, with the original value, at the end."
+  - term: neutral value
+    topic: openmp-reduction
+    definition: "The value that changes nothing in an operation: 0 for +, 1 for *. Each private copy in a reduction starts at the neutral value of its operation."
+  - term: load balancing
+    topic: openmp-scheduling
+    definition: "Spreading work so that every thread is busy for about the same time. A parallel loop finishes only when its slowest thread finishes."
+  - term: chunk
+    topic: openmp-scheduling
+    definition: "A group of loop iterations in a row that one thread takes at once. In schedule(static, 4) every chunk is 4 iterations."
+  - term: static schedule
+    topic: openmp-scheduling
+    definition: "A way of splitting a loop where each thread's iterations are decided before the loop starts, by dealing chunks in turn. It costs nothing to run but cannot react to uneven work."
+  - term: dynamic schedule
+    topic: openmp-scheduling
+    definition: "A way of splitting a loop where each thread takes the next free chunk whenever it finishes one. It balances uneven work but costs a little coordination per chunk."
+  - term: over-synchronization
+    topic: openmp-synchronization
+    definition: "Making threads wait for each other when they do not need to, for example when two unrelated updates share one lock."
+  - term: busy-wait
+    topic: openmp-synchronization
+    definition: "Waiting by checking a value again and again in a loop, also called spinning. It reacts fast but keeps a core busy the whole time."
+  - term: depth-first search
+    topic: openmp-synchronization
+    definition: "A way to visit every node of a graph: go from a node to an unvisited neighbor, then to its neighbor, and so on, and step back only when there is nowhere new to go."
+  - term: task
+    topic: openmp-tasks
+    definition: "A piece of work, with the data it needs, that OpenMP queues for any free thread of the team to run later. #pragma omp task creates one."
+  - term: taskwait
+    topic: openmp-tasks
+    definition: "The line #pragma omp taskwait waits until every task created by the current code has finished."
+  - term: linked list
+    topic: openmp-tasks
+    definition: "A chain of nodes in which each node holds a value and a pointer to the next node, and the last node points to NULL. You can only reach a node by walking from the first one."
+  - term: pipelining (parallel)
+    topic: pipelined-bubble-sort
+    definition: "Splitting work into stages that run at the same time on different threads, each one a step behind the one before, like workers on an assembly line."
 exams: []

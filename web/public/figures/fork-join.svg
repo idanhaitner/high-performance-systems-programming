@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img">
+
+<style>
+  .t { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #1b1740; }
+  .m { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #4f4a75; }
+  .w { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #ffffff; }
+  .step { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .step { animation: appear 0.45s ease both; }
+  }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .step { animation: none !important; opacity: 1 !important; }
+  }
+</style>
+
+  <rect width="720" height="300" fill="#f7f6ff"/>
+  <text x="24" y="32" class="t" font-size="16" font-weight="700">Fork-join: one thread, then a team, then one thread again</text>
+
+  <!-- serial part 1 -->
+  <g class="step" style="animation-delay:0.08s">
+  <rect x="24" y="139" width="110" height="22" rx="6" fill="#2f4fd6"/>
+  <text x="79" y="155" class="w" font-size="13" text-anchor="middle">main thread</text>
+  <text x="79" y="190" class="m" font-size="13" text-anchor="middle">serial part</text>
+  </g>
+
+  <!-- fork 1 -->
+  <g class="step" style="animation-delay:0.25s">
+  <path d="M134 150 L160 82 M134 150 L160 128 M134 150 L160 172 M134 150 L160 218" stroke="#4f4a75" stroke-width="2" fill="none"/>
+  <text x="140" y="250" class="m" font-size="13" font-weight="700" text-anchor="middle">fork</text>
+  <rect x="160" y="71" width="150" height="22" rx="6" fill="#2f4fd6"/><text x="235" y="87" class="w" font-size="13" text-anchor="middle">thread 0</text>
+  <rect x="160" y="117" width="150" height="22" rx="6" fill="#e8642c"/><text x="235" y="133" class="w" font-size="13" text-anchor="middle">thread 1</text>
+  <rect x="160" y="161" width="150" height="22" rx="6" fill="#e8642c"/><text x="235" y="177" class="w" font-size="13" text-anchor="middle">thread 2</text>
+  <rect x="160" y="207" width="150" height="22" rx="6" fill="#e8642c"/><text x="235" y="223" class="w" font-size="13" text-anchor="middle">thread 3</text>
+  <text x="235" y="58" class="m" font-size="13" text-anchor="middle">parallel region</text>
+  </g>
+
+  <!-- join 1 + serial 2 -->
+  <g class="step" style="animation-delay:0.42s">
+  <path d="M310 82 L336 150 M310 128 L336 150 M310 172 L336 150 M310 218 L336 150" stroke="#4f4a75" stroke-width="2" fill="none"/>
+  <text x="330" y="250" class="m" font-size="13" font-weight="700" text-anchor="middle">join</text>
+  <rect x="336" y="139" width="100" height="22" rx="6" fill="#2f4fd6"/>
+  <text x="386" y="155" class="w" font-size="13" text-anchor="middle">main thread</text>
+  <text x="386" y="190" class="m" font-size="13" text-anchor="middle">serial part</text>
+  </g>
+
+  <!-- fork 2 -->
+  <g class="step" style="animation-delay:0.6s">
+  <path d="M436 150 L462 82 M436 150 L462 128 M436 150 L462 172 M436 150 L462 218" stroke="#4f4a75" stroke-width="2" fill="none"/>
+  <text x="442" y="250" class="m" font-size="13" font-weight="700" text-anchor="middle">fork</text>
+  <rect x="462" y="71" width="120" height="22" rx="6" fill="#2f4fd6"/><text x="522" y="87" class="w" font-size="13" text-anchor="middle">thread 0</text>
+  <rect x="462" y="117" width="120" height="22" rx="6" fill="#e8642c"/><text x="522" y="133" class="w" font-size="13" text-anchor="middle">thread 1</text>
+  <rect x="462" y="161" width="120" height="22" rx="6" fill="#e8642c"/><text x="522" y="177" class="w" font-size="13" text-anchor="middle">thread 2</text>
+  <rect x="462" y="207" width="120" height="22" rx="6" fill="#e8642c"/><text x="522" y="223" class="w" font-size="13" text-anchor="middle">thread 3</text>
+  <text x="522" y="58" class="m" font-size="13" text-anchor="middle">parallel region</text>
+  </g>
+
+  <!-- join 2 -->
+  <g class="step" style="animation-delay:0.78s">
+  <path d="M582 82 L608 150 M582 128 L608 150 M582 172 L608 150 M582 218 L608 150" stroke="#4f4a75" stroke-width="2" fill="none"/>
+  <text x="602" y="250" class="m" font-size="13" font-weight="700" text-anchor="middle">join</text>
+  <rect x="608" y="139" width="88" height="22" rx="6" fill="#2f4fd6"/>
+  <text x="652" y="155" class="w" font-size="13" text-anchor="middle">main</text>
+  <text x="652" y="190" class="m" font-size="13" text-anchor="middle">serial part</text>
+  <text x="24" y="284" class="t" font-size="14" font-weight="700">At each join the team waits until every thread has finished the region.</text>
+  </g>
+</svg>

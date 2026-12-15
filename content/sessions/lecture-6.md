@@ -122,5 +122,15 @@ A shared `long best = 0;` has no lock and is not atomic. Thread A runs `if (7 > 
 Both threads can read 0 before either writes, so both decide to store. MESI makes the two stores happen one after the other, but if B stores 9 first and A stores 7 second, `best` ends as 7. It cannot stay 0, because whoever reads first stores. Two threads writing a plain variable is a data race, which C does not allow, so use a mutex or an atomic.
 :::
 
+:::check id=q-slower-with-threads lesson=pulsestream-case-study
+A program sums 8,000,000 values. On 1 thread, with the values in one plain array and four running sums, it takes 45 ms. A 4-thread version takes a mutex around the shared total for every value it adds. About how long can the 4-thread version take?
+
+- [ ] About 11 ms, a quarter of the time, because 4 threads share the work
+- [ ] About 45 ms, because the mutex cancels out the gain
+- [x] Several times longer than 45 ms, because the threads spend most of their time waiting for the mutex and passing its cache line between cores
+
+Taking and releasing a mutex for every one of millions of values costs far more than the addition itself, and only one thread can hold it at a time. Measured versions of this kind took 5 to 8 times longer than the single thread. Adding into a local sum and combining once at the end avoids it.
+:::
+
 :::lab ref=lab-false-sharing lesson=false-sharing
 :::
