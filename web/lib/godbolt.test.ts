@@ -7,6 +7,7 @@ import {
   compileAsm,
   flagsFor,
   runProgram,
+  usesOpenMP,
 } from "./godbolt";
 
 const fixture = (name: string) =>
@@ -27,6 +28,22 @@ describe("flagsFor", () => {
   it("uses -O2 without sanitizers when optimizing", () => {
     expect(flagsFor(true)).toBe("-std=c17 -Wall -Wextra -Wno-unused-parameter -O2 -g");
   });
+  it("adds -fopenmp before the sanitizers when asked", () => {
+    expect(flagsFor(false, true)).toBe(
+      "-std=c17 -Wall -Wextra -Wno-unused-parameter -O0 -g -fopenmp -fsanitize=address,undefined",
+    );
+    expect(flagsFor(true, true)).toBe("-std=c17 -Wall -Wextra -Wno-unused-parameter -O2 -g -fopenmp");
+  });
+});
+
+describe("usesOpenMP", () => {
+  it("spots OpenMP pragmas and the omp.h header", () => {
+    expect(usesOpenMP("#pragma omp parallel for\nfor(;;);")).toBe(true);
+    expect(usesOpenMP("  #  pragma   omp atomic")).toBe(true);
+    expect(usesOpenMP("#include <omp.h>")).toBe(true);
+    expect(usesOpenMP("#include <pthread.h>\n#pragma once")).toBe(false);
+    expect(usesOpenMP("int compare(int a);")).toBe(false);
+  });
 });
 
 describe("runProgram", () => {
@@ -45,6 +62,13 @@ describe("runProgram", () => {
     expect(body.options.executeParameters.args).toEqual(["3", "4"]);
     expect(body.options.executeParameters.stdin).toBe("hello");
     expect(body.options.filters.execute).toBe(true);
+  });
+
+  it("compiles OpenMP code with -fopenmp", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(fixture("run-ok.json")));
+    await runProgram("#include <omp.h>\nint main(void){return 0;}", { fetchImpl: fetchImpl as unknown as typeof fetch });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(init.body as string).options.userArguments).toBe(flagsFor(false, true));
   });
 
   it("defaults args and stdin", async () => {
@@ -145,5 +169,6 @@ describe("asmFlagsFor", () => {
   it("builds plain -O0 and -O2 flags", () => {
     expect(asmFlagsFor(false)).toBe("-std=c17 -Wall -Wextra -Wno-unused-parameter -O0 -g");
     expect(asmFlagsFor(true)).toBe("-std=c17 -Wall -Wextra -Wno-unused-parameter -O2 -g");
+    expect(asmFlagsFor(true, true)).toBe("-std=c17 -Wall -Wextra -Wno-unused-parameter -O2 -g -fopenmp");
   });
 });

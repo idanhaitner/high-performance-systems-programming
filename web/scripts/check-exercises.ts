@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { usesOpenMP } from "../lib/godbolt";
 import { buildTestSource, outputsMatch, parseTestOutput } from "../lib/test-output";
 
 const FLAGS = ["-std=c17", "-Wall", "-Wextra", "-Wno-unused-parameter", "-O0", "-g"];
@@ -59,7 +60,8 @@ function compile(source: string, dir: string): { ok: boolean; stderr: string; ex
   const src = path.join(dir, "main.c");
   const exe = path.join(dir, "prog");
   fs.writeFileSync(src, source);
-  const r = spawnSync("gcc", [...FLAGS, src, "-o", exe], { encoding: "utf8", timeout: 60000 });
+  const flags = usesOpenMP(source) ? [...FLAGS, "-fopenmp"] : FLAGS;
+  const r = spawnSync("gcc", [...flags, src, "-o", exe], { encoding: "utf8", timeout: 60000 });
   return { ok: r.status === 0, stderr: r.stderr ?? "", exe };
 }
 
@@ -102,8 +104,17 @@ function check(ex: Exercise, code: string, dir: string): Outcome {
   return { troubles, failed };
 }
 
+// Apple's clang has no OpenMP, so on a Mac those exercises are skipped; CI (Linux gcc) always checks them.
+const probe = compile("#include <omp.h>\nint main(void){return omp_get_max_threads() > 0 ? 0 : 1;}", path.join(tmp, "openmp-probe"));
+const hasOpenMP = probe.ok && run(probe.exe, [], "").trouble === undefined;
+
 try {
   for (const ex of exercises.values()) {
+    if (!hasOpenMP && usesOpenMP(ex.solution)) {
+      if (process.env.CI) problems.push(`${ex.id}: this gcc cannot build OpenMP code`);
+      else console.log(`skipped ${ex.id}: this computer's C compiler has no OpenMP (CI checks it)`);
+      continue;
+    }
     const sol = check(ex, ex.solution, path.join(tmp, ex.id, "solution"));
     if (sol.compileError) problems.push(`${ex.id}: solution does not compile: ${sol.compileError}`);
     else {
