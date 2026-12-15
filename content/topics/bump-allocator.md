@@ -274,4 +274,4 @@ At `next_offset = 40`, the padding is {{=0|8|40}}.
 :::
 :::
 
-**Next:** the practice for this lecture has coding exercises where you write `generic_swap`, a box that calls its own function, and a `my_malloc` of your own, before the final lab.
+**Next:** the practice for this lecture has coding exercises where you write `generic_swap`, a box that calls its own function, and a `my_malloc` of your own.

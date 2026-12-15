@@ -221,4 +221,4 @@ With one block, a 64-byte cache line holds {{=8|1|64}} points.
 :::
 :::
 
-**Next:** the practice for this lecture has coding exercises for each technique, and a lab where you time branches, accumulators, and compiler options on your own computer.
+**Next:** the practice for this lecture has coding exercises for each technique.

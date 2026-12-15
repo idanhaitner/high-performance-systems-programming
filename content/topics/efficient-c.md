@@ -28,7 +28,7 @@ Both loops read exactly the same elements, and both cost O(R × C). But look at 
 - **Row traversal:** the inner loop changes `j`. Consecutive reads are neighbors in memory: **stride 1**. Each cache line that arrives is used fully before the loop moves on.
 - **Column traversal:** the inner loop changes `i`. Consecutive reads are a whole row apart: **stride C**. If a row is long, every read lands in a new cache line, and the line is thrown away before the loop returns to use its other values.
 
-Same elements, same big-O cost, different locality. You measured this in the Lecture 1 lab.
+Same elements, same big-O cost, different locality.
 
 :::check id=chk-inner-loop
 `int a[R][C];` is stored row by row. Which loop has stride 1?

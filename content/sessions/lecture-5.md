@@ -5,11 +5,11 @@ title: "Lecture 5 practice: threads in C"
 ---
 
 :::learn title="How this practice works"
-This practice goes over the main ideas of the lecture: a few quick questions, a few coding exercises with real threads, and one lab at the end that you do on your own computer in VS Code, a free code editor.
+This practice goes over the main ideas of the lecture: a few quick questions, a few coding exercises with real threads.
 
 In an exercise, the panel on the left says what the function must do, and you write it on the right. **Run** shows what your code prints, and **Submit** checks it against small tests. If you are stuck, open **Hints** one at a time, or use the **Reread** link to open the step's lesson.
 
-The tests check that your answer is correct, not that it is fast. Timing threads needs your own computer, and that is what the lab is for.
+The tests check that your answer is correct, not that it is fast.
 
 Your code is built by godbolt.org, a free website that runs the C compiler, so your code is sent there when you press **Run** or **Submit**.
 :::
@@ -84,7 +84,4 @@ A job takes 30 seconds on one thread and 10 seconds on 6 threads. What are the s
 - [ ] Speedup 3, efficiency 300%
 
 Speedup is 30 / 10 = 3. Efficiency is the speedup divided by the number of threads, 3 / 6 = 50%.
-:::
-
-:::lab ref=lab-thread-speedup lesson=parallel-speedup
 :::

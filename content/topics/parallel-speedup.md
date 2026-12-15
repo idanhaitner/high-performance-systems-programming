@@ -193,4 +193,4 @@ The work takes 0.0003 ms, while the threads alone take about 0.028 ms.
 
 Threads share memory, and in this lecture that sharing was something you managed with ranges, locks, and atomics. But each core also keeps its own copies of memory in its own cache. The next lecture asks what the hardware must do to keep those copies in agreement when threads share data, and why two threads that never touch the same variable can still slow each other down.
 
-**Next:** the practice for this lecture has questions and coding exercises with real threads, and a lab where you measure the speedup on your own computer.
+**Next:** the practice for this lecture has questions and coding exercises with real threads.

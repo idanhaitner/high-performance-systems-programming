@@ -55,7 +55,8 @@ changelog:
     note: Replaced nine practice exercises that repeated their lesson's example with new ones that use the same idea somewhere new. They cover normalizing values, clamping pixels, an arena that takes any alignment, moving stock between bins, four running maximums, a thread for each word, a dot product split across threads, splitting pixels into color planes, and a smaller packet header. Saved progress carries over.
   - date: 2026-12-15
     note: Added Lecture 7, OpenMP, together with the eighth practice session (Tutorial 8), as eight lessons on starting a team of threads with one line, shared and private variables, splitting loops, adding up results with reduction, choosing a schedule for uneven work, critical sections, atomics, and locks, tasks for linked lists and graphs, and a pipelined bubble sort that ends with OpenMP against Pthreads. Its practice has four coding exercises that run on real OpenMP threads. Lecture 6 also gained a closing lesson from the seventh practice session (Tutorial 7) that takes one program through six versions, from a slow first draft to a fast parallel one.
-
+  - date: 2026-12-15
+    note: Removed the labs from every lecture's practice. Each practice now has only its questions and coding exercises, all done in the page.
 lectures:
   - id: lecture-1
     number: 1

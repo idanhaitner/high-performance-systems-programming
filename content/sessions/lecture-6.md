@@ -5,11 +5,11 @@ title: "Lecture 6 practice: cache coherence"
 ---
 
 :::learn title="How this practice works"
-This practice goes over the main ideas of the lecture with new examples: quick questions on the four MESI states and how a line moves between cores, two coding exercises with real threads, and one lab at the end that you do on your own computer in VS Code, a free code editor.
+This practice goes over the main ideas of the lecture with new examples: quick questions on the four MESI states and how a line moves between cores, two coding exercises with real threads.
 
 In an exercise, the panel on the left says what the function must do, and you write it on the right. **Run** shows what your code prints, and **Submit** checks it against small tests. If you are stuck, open **Hints** one at a time, or use the **Reread** link to open the step's lesson.
 
-The tests check that your answer is correct, not that it is fast. Timing false sharing needs your own computer, and that is what the lab is for.
+The tests check that your answer is correct, not that it is fast.
 
 Your code is built by godbolt.org, a free website that runs the C compiler, so your code is sent there when you press **Run** or **Submit**.
 :::
@@ -130,7 +130,4 @@ A program sums 8,000,000 values. On 1 thread, with the values in one plain array
 - [x] Several times longer than 45 ms, because the threads spend most of their time waiting for the mutex and passing its cache line between cores
 
 Taking and releasing a mutex for every one of millions of values costs far more than the addition itself, and only one thread can hold it at a time. Measured versions of this kind took 5 to 8 times longer than the single thread. Adding into a local sum and combining once at the end avoids it.
-:::
-
-:::lab ref=lab-false-sharing lesson=false-sharing
 :::

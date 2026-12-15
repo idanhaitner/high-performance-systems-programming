@@ -5,11 +5,11 @@ title: "Lecture 4 practice: code optimization"
 ---
 
 :::learn title="How this practice works"
-This practice goes over the main ideas of the lecture: a few quick questions, a few coding exercises, and one lab at the end that you do on your own computer in VS Code, a free code editor.
+This practice goes over the main ideas of the lecture: a few quick questions, a few coding exercises.
 
 In an exercise, the panel on the left says what the function must do, and you write it on the right. **Run** shows what your code prints, and **Submit** checks it against small tests. If you are stuck, open **Hints** one at a time, or use the **Reread** link to open the step's lesson.
 
-The tests check that your answer is correct, not that it is fast. Timing needs your own computer, and that is what the lab is for.
+The tests check that your answer is correct, not that it is fast.
 
 Your code is built by godbolt.org, a free website that runs the C compiler, so your code is sent there when you press **Run** or **Submit**.
 :::
@@ -84,7 +84,4 @@ Changes interact, and some do nothing or make things worse. Making one change at
 :::
 
 :::exercise ref=ex-contiguous-points lesson=optimization-playbook
-:::
-
-:::lab ref=lab-branches-and-chains lesson=optimization-playbook
 :::
