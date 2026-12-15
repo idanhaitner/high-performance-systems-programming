@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { SearchBox } from "@/components/SearchBox";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Mixed } from "@/lib/bidi";
@@ -11,6 +11,7 @@ import { readSession } from "@/lib/session-store";
 import type { SearchHit } from "@/lib/types";
 
 type Lesson = { id: string; title: string; lessonNumber: number; practiceIds: string[] };
+type ReviewNav = { id: string; number: number; title: string; after: string; sessionId: string };
 type LectureNav = { id: string; number: number; title: string; lessons: Lesson[]; sessionId: string | null };
 
 function samePath(pathname: string, href: string) {
@@ -27,12 +28,14 @@ export function Rail({
   title,
   lectures,
   practice,
+  reviews,
   hits,
 }: {
   courseId: string;
   title: string;
   lectures: LectureNav[];
   practice: Record<string, string[]>; // each practice page's question and exercise step ids
+  reviews: ReviewNav[];
   hits: SearchHit[];
 }) {
   const pathname = usePathname();
@@ -173,7 +176,8 @@ export function Rail({
             const solvedHere = ids.filter((id) => doneSteps.includes(id)).length;
             const finished = ids.length > 0 && solvedHere === ids.length;
             return (
-              <div className={`lecture-group${isOpen ? " is-open" : ""}`} key={lecture.id}>
+              <Fragment key={lecture.id}>
+              <div className={`lecture-group${isOpen ? " is-open" : ""}`}>
                 <button
                   type="button"
                   className="lecture-label"
@@ -224,6 +228,29 @@ export function Rail({
                   )}
                 </div>
               </div>
+              {reviews.filter((review) => review.after === lecture.id).map((review) => {
+                const steps = practice[review.sessionId] ?? [];
+                const reviewDone = steps.filter((id) => (practiceDone[review.sessionId] ?? []).includes(id)).length;
+                const href = `/sessions/${review.sessionId}/`;
+                return (
+                  // A review bridges the lectures it mixes, so it sits between them in the menu.
+                  <Link key={review.id} href={href} className={`lecture-label rail-review${samePath(pathname, href) ? " is-current" : ""}`}>
+                    <span className="lecture-label-kicker">Review {review.number}</span>
+                    {steps.length > 0 && (
+                      <span className={`lecture-label-count${reviewDone === steps.length ? " is-done" : ""}`}>
+                        <span className="sr-only">Review steps done: </span>{reviewDone}/{steps.length}
+                      </span>
+                    )}
+                    <span className="lecture-label-title"><Mixed text={review.title} /></span>
+                    {steps.length > 0 && (
+                      <span className="lecture-bar" aria-hidden="true">
+                        <span style={{ "--fill": reviewDone / steps.length } as React.CSSProperties} />
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+              </Fragment>
             );
           })}
         </nav>
