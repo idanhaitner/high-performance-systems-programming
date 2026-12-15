@@ -242,6 +242,10 @@ body:has(.landing) .reading-progress { display: none; }
 .page.landing .syl-list { margin: 0; padding: 0; list-style: none; }
 .syl-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 2px solid color-mix(in oklch, var(--edge) 18%, transparent); }
 .syl-row:last-child { border-bottom: 0; }
+/* A review sits between the subjects it mixes, as a smaller bridge row. */
+.syl-review { padding: 16px 0; border-bottom-style: dashed; }
+.syl-review .syl-num { font-size: 2rem; color: var(--muted); }
+.syl-review strong { font-size: 1.125rem; line-height: 1.5rem; }
 .syl-num { font: 700 3rem/1 var(--serif); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--accent); transition: translate 0.4s var(--ease); }
 .syl-kicker { display: block; margin-bottom: 6px; font: 600 0.6875rem/1rem var(--font-mono), monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .syl-row strong { display: block; margin-bottom: 4px; font: 700 1.5rem/2rem var(--serif); letter-spacing: -0.02em; }

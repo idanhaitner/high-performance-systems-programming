@@ -91,7 +91,8 @@ export const SUBJECTS: Subject[] = [
     part: "parallel",
     title: "Parallel programming with OpenMP",
     short: "OpenMP",
-    body: "OpenMP is a way to mark a loop in C so that several cores each take a share of it. You will measure the speedup and see what slows it down.",
+    body: "OpenMP lets you mark a block or a loop in C with one line, and the compiler runs it on a team of threads. You choose which variables the threads share, add up results safely, hand out uneven work so no core sits idle, and run work that has no loop counter.",
+    lecture: 7,
   },
   {
     number: 8,
