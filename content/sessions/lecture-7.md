@@ -44,16 +44,6 @@ An `int limit = 7;` is followed by `#pragma omp parallel num_threads(3) firstpri
 Each copy starts at 7 and doubles to 14. `firstprivate` copies the value in but never copies it back, so the original `limit` is still 7.
 :::
 
-:::check id=q-omp-private-garbage lesson=openmp-shared-and-private
-A region runs `#pragma omp parallel private(count)` on a block whose first statement is `count++;`, where `count` was set to 0 before the region. Why is this wrong?
-
-- [ ] It is a data race, because all threads increment the same `count`
-- [x] Each thread's private `count` starts with no value, so `count++` reads garbage
-- [ ] Nothing is wrong, because each copy starts at 0, the value it had before
-
-`private` makes a new variable for each thread and does not copy the original value into it. Use `firstprivate(count)` to start each copy at 0, or set it inside the region first.
-:::
-
 :::check id=q-omp-dependency lesson=openmp-parallel-loops
 Which loop gives a wrong answer when `#pragma omp parallel for` is added before it? `a` and `b` are different arrays of length `n`.
 
@@ -75,16 +65,6 @@ The third loop needs the new `a[i - 1]` and `a[i - 2]`, which other iterations w
 - [ ] The smallest value an `int` can hold, because each copy starts there
 
 Each private copy starts at the smallest `int` and ends at the largest element its thread saw, at most 50. At the end the copies are combined with the original `best`, and 100 is larger than all of them.
-:::
-
-:::check id=q-omp-why-not-shared-sum lesson=openmp-reduction
-A loop adds a million numbers into one shared `double total` and uses `#pragma omp atomic` on every addition. The answer is right. Why is it much slower than `reduction(+:total)`?
-
-- [x] Every atomic addition needs `total`'s cache line on its own core, so the line moves between cores a million times
-- [ ] `atomic` only works on `int`, so the compiler adds each `double` in software
-- [ ] `reduction` uses a faster kind of addition than ordinary code
-
-With a reduction, each thread adds into its own private copy, which stays in its own cache, and the copies are combined once. With atomics, all threads fight over one cache line on every single addition.
 :::
 
 :::exercise ref=ex-omp-reading-stats lesson=openmp-reduction
