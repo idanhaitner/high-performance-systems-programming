@@ -212,8 +212,9 @@ export default function HomePage() {
           <h2 className="sec-title" id="syllabus-title">What the course covers</h2>
           <p className="sec-intro">
             Nine subjects in three parts, in the order you study them. You start with C, learn to make programs fast,
-            and finish by running work on many processor cores and on a graphics card. Subjects 1 to 5 are Lectures 1
-            to 5 and are already on the site. The rest arrive through the semester.
+            and finish by running work on many processor cores and on a graphics card. Subjects 1 to 7 are Lectures 1
+            to 7 and are already on the site, with a review after every two lectures that mixes them together. The rest
+            arrive through the semester.
           </p>
           {PARTS.map((part) => (
             <div className="syl-part" key={part.id}>
@@ -225,8 +226,10 @@ export default function HomePage() {
                 {SUBJECTS.filter((subject) => subject.part === part.id).map((subject) => {
                   const lecture = subject.lecture ? lectures.find((item) => item.number === subject.lecture) : undefined;
                   const first = lecture?.lessons[0];
+                  const bridges = lecture ? (course.reviews ?? []).filter((review) => review.after === lecture.id) : [];
                   return (
-                    <li className="syl-row" key={subject.number}>
+                    <Fragment key={subject.number}>
+                    <li className="syl-row">
                       <span className="syl-num"><span className="syl-kicker">Subject </span>{pad(subject.number)}</span>
                       <div>
                         <strong>{subject.title}</strong>
@@ -240,6 +243,19 @@ export default function HomePage() {
                         <span className="subject-tag">Arrives later</span>
                       )}
                     </li>
+                    {bridges.map((review) => (
+                      <li className="syl-row syl-review" key={review.id}>
+                        <span className="syl-num"><span className="syl-kicker">Review </span>R{review.number}</span>
+                        <div>
+                          <strong>{review.title}</strong>
+                          <span>{review.summary}</span>
+                        </div>
+                        <Link className="subject-tag is-ready" href={`/sessions/${review.sessionId}/`}>
+                          Review {review.number} <span aria-hidden="true">→</span>
+                        </Link>
+                      </li>
+                    ))}
+                    </Fragment>
                   );
                 })}
               </ol>
