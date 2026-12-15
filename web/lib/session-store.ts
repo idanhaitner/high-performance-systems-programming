@@ -66,6 +66,7 @@ export function sessionFinished(stepIds: string[], state: SessionState): boolean
 
 export function writeSession(courseId: string, sessionId: string, state: SessionState) {
   set(`${storageKey(courseId)}:session:${sessionId}`, JSON.stringify(state));
+  window.dispatchEvent(new Event("study-progress"));
 }
 
 export function readCode(courseId: string, exerciseId: string): string | null {

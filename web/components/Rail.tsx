@@ -7,6 +7,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Mixed } from "@/lib/bidi";
 import { readProgress } from "@/lib/progress";
+import { readSession } from "@/lib/session-store";
 import type { SearchHit } from "@/lib/types";
 
 type Lesson = { id: string; title: string; lessonNumber: number; practiceIds: string[] };
@@ -25,17 +26,20 @@ export function Rail({
   courseId,
   title,
   lectures,
+  practice,
   hits,
 }: {
   courseId: string;
   title: string;
   lectures: LectureNav[];
+  practice: Record<string, string[]>; // each practice page's question step ids
   hits: SearchHit[];
 }) {
   const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [solved, setSolved] = useState<string[]>([]);
   const [read, setRead] = useState<string[]>([]);
+  const [practiceDone, setPracticeDone] = useState<Record<string, string[]>>({});
   const [open, setOpen] = useState(false);
   const lessons = lectures.flatMap((lecture) => lecture.lessons);
   const inLecture = lectures.find(
@@ -100,6 +104,7 @@ export function Rail({
       const progress = readProgress(courseId);
       setSolved(progress.solved);
       setRead(progress.read ?? []);
+      setPracticeDone(Object.fromEntries(Object.keys(practice).map((id) => [id, readSession(courseId, id).done])));
     };
     sync();
     window.addEventListener("study-progress", sync);
@@ -108,7 +113,7 @@ export function Rail({
       window.removeEventListener("study-progress", sync);
       window.removeEventListener("storage", sync);
     };
-  }, [courseId]);
+  }, [courseId, practice]);
 
   const total = lessons.reduce((sum, lesson) => sum + lesson.practiceIds.length, 0);
   const done = lessons.reduce(
@@ -163,8 +168,9 @@ export function Rail({
         <nav className="chapters-nav" aria-label="Lectures">
           {lectures.map((lecture) => {
             const isOpen = expanded.includes(lecture.id);
-            const ids = lecture.lessons.flatMap((lesson) => lesson.practiceIds);
-            const solvedHere = ids.filter((id) => solved.includes(id)).length;
+            const ids = lecture.sessionId ? practice[lecture.sessionId] ?? [] : [];
+            const doneSteps = lecture.sessionId ? practiceDone[lecture.sessionId] ?? [] : [];
+            const solvedHere = ids.filter((id) => doneSteps.includes(id)).length;
             const finished = ids.length > 0 && solvedHere === ids.length;
             return (
               <div className={`lecture-group${isOpen ? " is-open" : ""}`} key={lecture.id}>
@@ -178,7 +184,7 @@ export function Rail({
                   <span className="lecture-label-kicker">Lecture {String(lecture.number).padStart(2, "0")}</span>
                   {ids.length > 0 && (
                     <span className={`lecture-label-count${finished ? " is-done" : ""}`}>
-                      <span className="sr-only">{finished ? "Finished. " : ""}Checks solved: </span>{solvedHere}/{ids.length}
+                      <span className="sr-only">{finished ? "Finished. " : ""}Practice questions done: </span>{solvedHere}/{ids.length}
                     </span>
                   )}
                   <span className="lecture-label-title"><Mixed text={lecture.title} /></span>
