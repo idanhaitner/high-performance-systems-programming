@@ -32,7 +32,7 @@ export function Rail({
   courseId: string;
   title: string;
   lectures: LectureNav[];
-  practice: Record<string, string[]>; // each practice page's question and exercise step ids
+  practice: Record<string, string[]>; // each practice page's question step ids
   hits: SearchHit[];
 }) {
   const pathname = usePathname();
@@ -184,7 +184,7 @@ export function Rail({
                   <span className="lecture-label-kicker">Lecture {String(lecture.number).padStart(2, "0")}</span>
                   {ids.length > 0 && (
                     <span className={`lecture-label-count${finished ? " is-done" : ""}`}>
-                      <span className="sr-only">{finished ? "Finished. " : ""}Practice steps done: </span>{solvedHere}/{ids.length}
+                      <span className="sr-only">{finished ? "Finished. " : ""}Practice questions done: </span>{solvedHere}/{ids.length}
                     </span>
                   )}
                   <span className="lecture-label-title"><Mixed text={lecture.title} /></span>
