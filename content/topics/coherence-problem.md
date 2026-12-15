@@ -2,7 +2,7 @@
 id: coherence-problem
 title: "Many caches, one memory: the coherence problem"
 sources:
-  - "MESI_Cache_Coherence_x86-64.pptx"
+  - "Lecture 6 - MESI Cache Coherence.pptx"
 ---
 
 In Lecture 3 you met the **cache**: a small, very fast memory next to the processor that keeps copies of recently used memory. In Lecture 5 you ran several threads at once, one on each **core**. A core is one of the independent workers inside a processor chip. This lesson puts the two ideas together. Each core has its own cache, so one variable can have several copies at once. What happens when one core changes its copy?
@@ -44,7 +44,7 @@ So before core A may write `x`, every other copy of `x` must be thrown away. A c
 
 The set of rules that the caches follow to keep this promise is called a **coherence protocol**. The next lessons teach **MESI**, the classic coherence protocol. x86-64 processors use extended versions of it: Intel adds a fifth state, and AMD adds a different fifth state. The four MESI states are the core of both.
 
-:::definition id=def-cache-coherence title="Cache coherence" source="MESI_Cache_Coherence_x86-64.pptx"
+:::definition id=def-cache-coherence title="Cache coherence" source="Lecture 6 - MESI Cache Coherence.pptx"
 **Cache coherence** is the guarantee that all cores agree on the value of each memory location, even though each core keeps its own cached copies. A read always returns the latest value written to that location. The hardware keeps it by allowing, for each location, either one writer or many readers at a time.
 :::
 

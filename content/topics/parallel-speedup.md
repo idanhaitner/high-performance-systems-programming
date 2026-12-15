@@ -3,7 +3,7 @@ id: parallel-speedup
 title: "Speedup, and a parallel program from start to end"
 sources:
   - "Lecture 5 - Pthreads in C.pdf"
-  - "Tutorial5.pdf"
+  - "ps5.pdf"
 ---
 
 You now have every tool of this lecture: threads, arguments, split work, mutexes, and atomics. This last lesson asks the question that matters most in this course: **did it get faster?** It shows how to measure the gain, why more threads can make a program slower, and then follows one parallel program from a working one-thread version to a correct and measured many-thread version.
@@ -167,7 +167,7 @@ One more thing to check: splitting the memory also splits its **size**. With 4,0
 A fast result counts only if it is also correct. Compare every parallel version with the one-thread version before you time it.
 :::
 
-:::problem id=prac-measure-threads title="Reading a parallel benchmark" source="Tutorial5.pdf" kind=exercise solution_origin=source
+:::problem id=prac-measure-threads title="Reading a parallel benchmark" source="ps5.pdf" kind=exercise solution_origin=source
 A program processes records with 2 threads. For 1,048,576 records, one thread takes 4.03 ms and two threads take 2.45 ms. For 64 records, one thread takes 0.0003 ms and two threads take 0.029 ms.
 
 :::check id=prac-measure-threads-q1

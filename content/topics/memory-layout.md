@@ -2,7 +2,7 @@
 id: memory-layout
 title: How C lays out data in memory
 sources:
-  - "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
 ---
 
 Here are two loops. Both add up exactly `N` values of `x`:
@@ -121,7 +121,7 @@ Treating `a[i][j]` and `a[j][i]` as if they were equally close in memory. In `in
 
 ## Practice
 
-:::problem id=prac-flat-index title="Where is the element?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-flat-index title="Where is the element?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 `int a[3][4];` starts at address 1000. An `int` is 4 bytes, and the table is stored in row-major order.
 
 :::check id=prac-flat-index-q1
@@ -143,7 +143,7 @@ The element that starts at address 1020 is {{=a[1][1]|a[2][1]|a[1][0]}}.
 :::
 :::
 
-:::problem id=prac-struct-stride title="How far apart are the x values?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-struct-stride title="How far apart are the x values?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 `typedef struct { int x, y, z; } Point;` has 3 members of 4 bytes each, and no empty bytes. `Point points[100];` starts at address 5000.
 
 :::check id=prac-struct-stride-q1

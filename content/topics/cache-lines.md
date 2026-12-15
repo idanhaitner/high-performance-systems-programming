@@ -2,7 +2,7 @@
 id: cache-lines
 title: Cache lines and hits
 sources:
-  - "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
 ---
 
 A modern processor can do arithmetic far faster than main memory can supply numbers. If the processor had to wait for main memory every time it needed a value, it would spend most of its life waiting. The fix is to put small, fast memories between the processor and main memory. They are called **caches**. This lesson explains how a cache is organized, and what happens when the data you want is, or is not, in it.
@@ -100,7 +100,7 @@ Thinking that reading 4 bytes moves only 4 bytes. The program asks for 4 bytes, 
 
 ## Practice
 
-:::problem id=prac-line-numbers title="Which line is it in?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-line-numbers title="Which line is it in?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 Cache lines are 64 bytes. Line 0 holds addresses 0 to 63.
 
 :::check id=prac-line-numbers-q1

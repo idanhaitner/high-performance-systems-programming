@@ -2,7 +2,7 @@
 id: pipeline
 title: How the processor overlaps instructions
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
 ---
 
 In [What the compiler does for you](topic:compiler-optimizations) you saw that the compiler rewrites your code. Now look at the other side: how the processor runs the machine instructions it gets. The key idea is that it does not finish one instruction before starting the next. It works on several at once, like an assembly line. This picture explains most of the rest of this lecture.
@@ -62,7 +62,7 @@ Count the ticks for `n` instructions:
 
 For 3 instructions that is 15 ticks against 7. For a million instructions it is 5,000,000 against 1,000,004, which is almost exactly **5 times faster**. With 5 steps, a full pipeline can be up to 5 times faster.
 
-:::definition id=def-pipeline title="Pipeline" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+:::definition id=def-pipeline title="Pipeline" source="Lecture 4 - Code Optimization in C.pdf"
 A **pipeline** splits the running of each instruction into steps done by separate hardware, so that several instructions can be in different steps at the same moment. When it is full, one instruction finishes on every clock tick.
 :::
 
@@ -136,7 +136,7 @@ The direction is known only after the branch is executed. Until then, the proces
 
 ## Practice
 
-:::problem id=prac-pipeline-count title="Counting ticks" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-pipeline-count title="Counting ticks" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 A processor runs every instruction in 5 steps, and each step takes one tick. Nothing ever has to wait.
 
 :::check id=prac-pipeline-count-q1
@@ -158,7 +158,7 @@ For a very long program, the pipeline makes it about {{=5|4|2}} times faster.
 :::
 :::
 
-:::problem id=prac-reorder-gap title="Filling a gap" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-reorder-gap title="Filling a gap" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 A processor runs three instructions in this order: `x = y + z`, then `w = x`, then `a = b + c`.
 
 :::check id=prac-reorder-gap-q1

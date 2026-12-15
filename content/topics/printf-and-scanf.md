@@ -2,7 +2,7 @@
 id: printf-and-scanf
 title: Printing and reading values
 sources:
-  - "ps1 (1).pdf"
+  - "ps1.pdf"
 ---
 
 You have used `printf` to print and `scanf` to read since the first lessons. This lesson, based on the course's first practice session (tutorial), looks at both more closely. You will learn how to print the same number in different ways, why a negative number can print as a huge positive one, and why `scanf` sometimes seems to "skip" your input. That last one catches almost every beginner, so it gets its own section.
@@ -39,7 +39,7 @@ printf("Age: %d\n", age);   /* Age: 23 */
 - `\n` is the newline character: it moves to the next line.
 - `age` is the value that goes into `%d`. The first value after the format string fills the first placeholder, the second value the second, and so on.
 
-:::definition id=def-format-specifier title="Format specifier" source="ps1 (1).pdf"
+:::definition id=def-format-specifier title="Format specifier" source="ps1.pdf"
 A format specifier is a placeholder in a `printf` or `scanf` format string, starting with `%`. It says what type of value goes there and how to write it, for example `%d` for an `int` in decimal or `%.2f` for a decimal number with 2 digits after the point.
 :::
 
@@ -145,7 +145,7 @@ Reading a `double` with `%f`. `scanf("%f", &grade)` with `double grade` writes a
 
 When `scanf` runs, the program stops and waits. You type some characters and press Enter. Everything you typed, **including the Enter**, goes into a waiting area called the **input buffer** (or **stdin**, "standard input"). `scanf` then takes characters out of that buffer, as many as its placeholders need. Whatever it does not need **stays in the buffer** for the next read.
 
-:::definition id=def-stdin-buffer title="Input buffer (stdin)" source="ps1 (1).pdf"
+:::definition id=def-stdin-buffer title="Input buffer (stdin)" source="ps1.pdf"
 The input buffer is where the characters you type wait until the program reads them. A read such as `scanf` takes only what it needs and leaves the rest there. The next read uses the leftover characters first, before waiting for new typing.
 :::
 
@@ -204,7 +204,7 @@ Reading a character right after a number with `scanf("%c", ...)`. It picks up th
 
 ## Practice
 
-:::problem id=prac-print-negative title="One number, three placeholders" source="ps1 (1).pdf" kind=exercise solution_origin=source
+:::problem id=prac-print-negative title="One number, three placeholders" source="ps1.pdf" kind=exercise solution_origin=source
 On a machine with a 32-bit `int`, `int x = -2;`. Its 32 bits are all 1s except the last one.
 
 :::check id=prac-print-negative-q1
@@ -226,7 +226,7 @@ Storing `x` in `u` keeps the same bits. `%d` reads whatever bits it receives as 
 :::
 :::
 
-:::problem id=prac-float-digits title="How many digits a float keeps" source="ps1 (1).pdf" kind=exercise solution_origin=source
+:::problem id=prac-float-digits title="How many digits a float keeps" source="ps1.pdf" kind=exercise solution_origin=source
 ```c
 float f = 251.733733733;
 ```
@@ -248,7 +248,7 @@ The value was rounded when it was stored in the `float`. Moving it to a `double`
 :::
 :::
 
-:::problem id=prac-leftover-newline title="The character that was never typed" source="ps1 (1).pdf" kind=exercise solution_origin=source
+:::problem id=prac-leftover-newline title="The character that was never typed" source="ps1.pdf" kind=exercise solution_origin=source
 ```c
 int x;
 char ch;
@@ -273,7 +273,7 @@ A space **before** `%c` skips spaces and newlines before reading. A space after 
 :::
 :::
 
-:::problem id=prac-scanf-placeholders title="Choosing scanf placeholders" source="ps1 (1).pdf" kind=exercise solution_origin=derived
+:::problem id=prac-scanf-placeholders title="Choosing scanf placeholders" source="ps1.pdf" kind=exercise solution_origin=derived
 Given `int n; double price; char word[10];`:
 
 :::check id=prac-scanf-placeholders-q1

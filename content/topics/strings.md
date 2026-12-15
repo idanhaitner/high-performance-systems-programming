@@ -2,7 +2,7 @@
 id: strings
 title: Working with strings
 sources:
-  - "ps1 (1).pdf"
+  - "ps1.pdf"
 ---
 
 The last lesson printed and read text with `%s`. This lesson looks at how C stores that text, and at the library functions that work with it: measuring a string, copying it, joining two strings, comparing them, finding something inside one, and splitting one into words. C has no special "text" type, so every one of these is just a loop over an array of characters. Seeing that makes the rules (and the crashes) easy to understand.
@@ -23,7 +23,7 @@ This array has **5** cells, not 4:
 
 The text has 4 characters, and the compiler adds the end marker `'\0'` for you. Every string function finds the end of the text by looking for that 0. If it is missing, the function keeps reading past the end of the array into whatever memory comes next.
 
-:::definition id=def-string title="String" source="ps1 (1).pdf"
+:::definition id=def-string title="String" source="ps1.pdf"
 A string in C is a sequence of characters stored in a `char` array and ended by the character `'\0'` (code 0). Its length is the number of characters before the `'\0'`, so the array needs at least length + 1 cells.
 :::
 
@@ -133,7 +133,7 @@ The delimiters decide what a piece is. With only `","`, the same string splits i
 
 ## Practice
 
-:::problem id=prac-string-cells title="Cells in a string" source="ps1 (1).pdf" kind=exercise solution_origin=source
+:::problem id=prac-string-cells title="Cells in a string" source="ps1.pdf" kind=exercise solution_origin=source
 :::check id=prac-string-cells-q1
 After `char w[10] = "code";`, `sizeof(w)` is {{=10|5|4}}.
 
@@ -147,7 +147,7 @@ After `char w[10] = "code";`, `sizeof(w)` is {{=10|5|4}}.
 :::
 :::
 
-:::problem id=prac-strcmp-sign title="Reading strcmp results" source="ps1 (1).pdf" kind=exercise solution_origin=source
+:::problem id=prac-strcmp-sign title="Reading strcmp results" source="ps1.pdf" kind=exercise solution_origin=source
 :::check id=prac-strcmp-sign-q1
 On an ASCII machine, `strcmp("abc", "abD")` is {{=positive|negative|0}}.
 
@@ -167,7 +167,7 @@ The first difference is `'c'` (99) against `'D'` (68). Every capital letter has 
 :::
 :::
 
-:::problem id=prac-strtok-pieces title="Splitting with strtok" source="ps1 (1).pdf" kind=exercise solution_origin=source
+:::problem id=prac-strtok-pieces title="Splitting with strtok" source="ps1.pdf" kind=exercise solution_origin=source
 `char str[] = "Hello, my website is: www.google.com";`
 
 :::check id=prac-strtok-pieces-q1

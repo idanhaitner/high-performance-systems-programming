@@ -2,7 +2,7 @@
 id: optimization-playbook
 title: "Putting it together: a playbook for faster code"
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
   - "ps4.pdf"
 ---
 
@@ -177,7 +177,7 @@ Hand optimization is the **last** step, not the first. The decisions that matter
 
 ## Practice
 
-:::problem id=prac-name-the-limit title="Name the limit" source="Lecture_04_Code_Optimization_in_C  -  ver 2.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-name-the-limit title="Name the limit" source="Lecture 4 - Code Optimization in C.pdf" kind=exercise solution_origin=derived
 For each loop, name what most likely limits its speed.
 
 :::check id=prac-name-the-limit-q1

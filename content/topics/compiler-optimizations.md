@@ -2,7 +2,7 @@
 id: compiler-optimizations
 title: What the compiler does for you
 sources:
-  - "Lecture_04_Code_Optimization_in_C  -  ver 2.pdf"
+  - "Lecture 4 - Code Optimization in C.pdf"
   - "ps4.pdf"
 ---
 

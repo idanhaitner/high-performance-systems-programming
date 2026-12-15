@@ -2,7 +2,7 @@
 id: mesi-transitions
 title: "How a line changes state"
 sources:
-  - "MESI_Cache_Coherence_x86-64.pptx"
+  - "Lecture 6 - MESI Cache Coherence.pptx"
 ---
 
 The previous lesson gave every cached line one of four states: M, E, S, or I. This lesson gives the rules for how a line moves from one state to another. There are only two kinds of events that change a state: this core uses the line, or another core uses the same line.

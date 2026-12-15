@@ -3,7 +3,7 @@ id: generic-functions
 title: Functions that work with any type
 sources:
   - "ps3.pdf"
-  - "תרגול_6.pdf"
+  - "ps6.pdf"
 ---
 
 The last lessons were about speed: where data sits in memory, and how the order you read it in changes the time. The next three lessons are about **building your own tools** on top of memory. This first one makes a function that works on any type of data, so you do not have to write it again for every type. The next lesson puts that idea inside a structure, and the one after it builds a tiny version of `malloc`.
@@ -237,7 +237,7 @@ Someone calls `generic_swap(&p, &q, 4);` on the same two `double`s. The result i
 :::
 :::
 
-:::problem id=prac-reverse-bytes title="Reverse an array of any type" source="תרגול_6.pdf" kind=exercise solution_origin=source
+:::problem id=prac-reverse-bytes title="Reverse an array of any type" source="ps6.pdf" kind=exercise solution_origin=source
 This function should reverse an array of `n` elements, each `elem_size` bytes long. It swaps the bytes one at a time:
 
 ```c

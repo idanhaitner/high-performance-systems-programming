@@ -3,7 +3,7 @@ id: splitting-work
 title: Splitting work across threads
 sources:
   - "Lecture 5 - Pthreads in C.pdf"
-  - "Tutorial5.pdf"
+  - "ps5.pdf"
 ---
 
 You can now start threads, give each one its own input, and read a result after the join. This lesson puts those pieces together to do real work faster: split an array into parts, let each thread handle one part, and combine the answers at the end.
@@ -129,7 +129,7 @@ When you split work, ask one question about every piece of memory: **who writes 
 
 If every row of this table has a clear answer, the threads never write the same memory at the same time, and the program needs no extra protection. When some memory has no clear owner, for example one counter that every thread adds to, you have a problem. That problem is the topic of the next lesson.
 
-:::problem id=prac-split-ten title="Splitting ten records" source="Tutorial5.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-split-ten title="Splitting ten records" source="ps5.pdf" kind=exercise solution_origin=derived
 10 records are split among 4 workers with `begin = w * 10 / 4` and `end = (w + 1) * 10 / 4`, using integer division.
 
 :::check id=prac-split-ten-q1

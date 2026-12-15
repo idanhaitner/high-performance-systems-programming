@@ -2,7 +2,7 @@
 id: locality-and-prefetching
 title: Locality and prefetching
 sources:
-  - "Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf"
+  - "Lecture 3 - Memory Layout Alignment Cache and Locality.pdf"
 ---
 
 A cache works well only for programs that use memory in a certain way. The name for that way is **locality**. This lesson explains the two kinds of locality, how the processor guesses what you will read next, and how to count the cache lines a loop touches, which is the best way to predict its speed.
@@ -116,7 +116,7 @@ Judging a loop by how many values it reads. Two loops can read the same number o
 
 ## Practice
 
-:::problem id=prac-count-lines title="Count the lines" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-count-lines title="Count the lines" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 Take `int a[64];` stored from the start of a cache line. An `int` is 4 bytes, and a line is 64 bytes, so a line holds 16 `int`s. `a` therefore spans 4 lines.
 
 :::check id=prac-count-lines-q1
@@ -138,7 +138,7 @@ The indexes go 0, 4, 8, ..., 60. They cover the whole array, so all 4 lines are 
 :::
 :::
 
-:::problem id=prac-pattern-guess title="Can the prefetcher help?" source="Lecture 4 - Memory Layout, Alignment, Cache and Locality.pdf" kind=exercise solution_origin=derived
+:::problem id=prac-pattern-guess title="Can the prefetcher help?" source="Lecture 3 - Memory Layout Alignment Cache and Locality.pdf" kind=exercise solution_origin=derived
 :::check id=prac-pattern-guess-q1
 Which loop is hardest for a hardware prefetcher?
 
