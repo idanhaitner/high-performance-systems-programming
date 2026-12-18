@@ -349,7 +349,7 @@ sources:
     note: "Tutorial 6: an exam-style review of Lectures 1 to 5. Pointer arithmetic and the one-past-the-end pointer, growing an array safely with realloc, a generic reverse that confused element numbers with byte offsets, row-by-row against column-by-column reading with a 4-line and a 2-line cache, pointer aliasing and restrict, which output orders pthread_join allows, a data race on a shared sum, freeing and dangling pointers, a shallow structure copy, a callback with a context pointer, reordering structure fields to cut padding, a benchmark the compiler can remove, and speedup on a small and a large input."
     problems:
       - prac-reverse-bytes
-  - path: "ps7.html"
+  - path: "ps7.pdf"
     type: exercise
     status: incorporated
     note: "Tutorial 7: one two-phase analytics program over 8,000,000 sensor readings, taken through six versions. An array of padded structures, profiling to find the hot loops, a structure of arrays, restrict, four running sums and a branch-free first phase, a data race found with ThreadSanitizer, a mutex and shared atomics that are slower than one thread because of true sharing, per-thread counters that suffer false sharing, and a final version with local sums, 64-byte aligned slots, two barriers, and dynamic chunks, with measured times for every version."

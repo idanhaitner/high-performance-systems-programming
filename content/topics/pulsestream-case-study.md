@@ -2,7 +2,7 @@
 id: pulsestream-case-study
 title: "One program, six versions: Lectures 1 to 6 in one project"
 sources:
-  - "ps7.html"
+  - "ps7.pdf"
 ---
 
 The lessons so far each taught one idea on a small example. This lesson follows one realistic program, called PulseStream, through six versions. Each version applies one idea from Lectures 1 to 6: data layout, single-core speed, threads, locks and atomics, and cache coherence. You will see which changes made it faster, which made it slower, and why. The program goes from 123 milliseconds to under 14 on a 4-core laptop.
@@ -177,7 +177,7 @@ Two versions with 4 threads were slower than one well-written thread. Threads on
 
 ## Practice
 
-:::problem id=prac-pulsestream-diagnose title="Name the slowdown" source="ps7.html" kind=exercise solution_origin=derived
+:::problem id=prac-pulsestream-diagnose title="Name the slowdown" source="ps7.pdf" kind=exercise solution_origin=derived
 Each sentence describes one version of a two-phase program that runs on 4 threads and processes 8,000,000 readings. Name what slows it down.
 
 :::check id=prac-pulsestream-diagnose-q1
