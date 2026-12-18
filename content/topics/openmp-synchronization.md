@@ -157,7 +157,8 @@ if (omp_test_lock(&locks[u])) {
     }
     omp_unset_lock(&locks[u]);
 }
-/* lock was taken: someone else has u, skip it */
+/* if omp_test_lock returned 0, another thread holds u's lock
+   and is already checking u, so this thread skips u */
 ```
 
 **With `atomic compare capture`: no lock at all.** One atomic step can do "if `u` is WHITE, make it GRAY, and tell me what it was":

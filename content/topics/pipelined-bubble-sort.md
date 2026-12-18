@@ -37,21 +37,27 @@ Here is the start of a run on `{10, 7, 6, 3, 1, 41, 61, 5}`. Pass 0 moves 10 to 
 
 ## Keeping each pass behind the one before
 
-Each pass needs a way to know how far the pass before it has gone. Give every pass a counter, `done[pass]`, of how many pairs it has finished. Before pass `p` compares pair `i`, it waits until pass `p − 1` has finished pair `i + 1`, which is the last time pass `p − 1` touches `a[i + 1]`:
+Each pass needs a way to know when the pass before it is done with an element. Give every element a counter: `count[k]` holds how many passes have finished with `a[k]`. All the counters start at 0.
+
+Pair `i` of a pass uses `a[i]` and `a[i + 1]`. The pass ahead touches `a[i + 1]` for the last time in its own pair `i + 1`, and raises `count[i + 1]` right after. So pass `p` waits until `count[i + 1]` has reached `p`. That means passes 0 to `p − 1` have all finished with that element:
 
 ```c
+int *count = calloc(n, sizeof *count);  /* count[k]: passes finished with a[k] */
+
 #pragma omp parallel for
 for (int pass = 0; pass < n - 1; pass++) {
     for (int i = 0; i < n - 1 - pass; i++) {
         if (pass > 0)
-            while (done[pass - 1] < i + 2)
+            while (count[i + 1] < pass)
                 ;                            /* wait for the pass ahead */
         if (a[i] > a[i + 1])
             swap(&a[i], &a[i + 1]);
-        done[pass]++;
+        count[i]++;                          /* this pass is done with a[i] */
     }
 }
 ```
+
+In the run above, pass 0 raises `count[1]` to 1 when it finishes its second pair. That is the moment pass 1 may start at the front.
 
 This looks right. It has four problems.
 
@@ -65,9 +71,9 @@ With the default schedule, thread 0 gets a block of passes, say 0 to 24, and run
 
 ## Problem 2: false sharing, twice
 
-`done` is an array of `int`s, 4 bytes each, so 16 counters share one 64-byte cache line. Neighboring passes, on different cores, write neighboring counters on every step. That is false sharing from Lecture 6, and the line moves between cores constantly.
+`count` is an array of `int`s, 4 bytes each, so 16 counters share one 64-byte cache line. While pass `p` raises `count[i]`, the pass ahead raises `count[i + 2]`, on another core, in the same line. That is false sharing from Lecture 6, and the line moves between cores constantly.
 
-The fix is to space the counters out, one per cache line. With `PAD = 16`, the counter of pass `p` lives at `done[p * PAD]`, and the 15 `int`s after it are unused.
+The fix is to space the counters out, one per cache line. With `PAD = 16`, the counter of element `k` lives at `count[k * PAD]`, and the 15 `int`s after it are unused.
 
 The array being sorted has the same problem. Pass `p` and pass `p − 1` work on elements only 2 apart, so they write the same cache line of `a` at the same time. The fix is to make each pass stay further behind: wait until the pass ahead has gone `GAP = 16` elements, a whole cache line, past you. Then two passes never write the same line of `a` at the same moment.
 
@@ -76,11 +82,11 @@ The array being sorted has the same problem. Pass `p` and pass `p − 1` work on
 The program now sometimes hangs. Look at the waiting loop from the compiler's side:
 
 ```c
-while (done[(pass - 1) * PAD] < need)
+while (count[(i + 1) * PAD] < pass)
     ;
 ```
 
-Nothing inside this loop changes `done`. The compiler does not know that another thread does, because a plain variable that another thread writes at the same time is a data race, and C lets the compiler assume races never happen. So with optimization on, it may read `done[...]` **once** into a register and test that register forever. The value in memory changes, but the loop never looks again.
+Nothing inside this loop changes `count`. The compiler does not know that another thread does, because a plain variable that another thread writes at the same time is a data race, and C lets the compiler assume races never happen. So with optimization on, it may read `count[...]` **once** into a register and test that register forever. The value in memory changes, but the loop never looks again.
 
 The fix is to read the counter with an atomic read, which must go to memory every time:
 
@@ -88,15 +94,15 @@ The fix is to read the counter with an atomic read, which must go to memory ever
 int seen;
 do {
     #pragma omp atomic read seq_cst
-    seen = done[(pass - 1) * PAD];
-} while (seen < need);
+    seen = count[(i + 1) * PAD];
+} while (seen < pass);
 ```
 
 The write on the other side must be atomic too, or it is still a data race:
 
 ```c
 #pragma omp atomic update seq_cst
-done[pass * PAD]++;
+count[i * PAD]++;
 ```
 
 The word `seq_cst` asks for the strictest ordering. It promises that when pass `p` sees the new count, it also sees every swap pass `p − 1` made before it raised the count. Without it, OpenMP's atomics only promise that the counter itself is updated safely.
@@ -113,9 +119,13 @@ Caches stay coherent, so memory is not the problem. The compiler may assume no o
 
 ## Problem 4: everyone watching the same counter
 
-The version so far tracks progress per **element**: before touching index `i`, a pass checks how many passes have finished index `i + GAP`. At the start, every waiting pass checks the same few counters, so many cores keep reading lines that another core keeps writing.
+The version so far keeps one counter per **element**, and every pass raises every counter in turn. At the start, all the waiting passes check the same few counters near the front of the array, while the pass ahead keeps raising them. Many cores keep reading a cache line that one core keeps writing.
 
-A better design tracks progress per **pass**. `done[p * PAD]` counts how many pairs pass `p` has finished. Pass `p` reads only its neighbor's counter, `done[(p − 1) * PAD]`, and writes only its own. Each counter has exactly one writer and one reader, so no line is fought over by many cores. Here is the whole function:
+Recall from Lecture 6 that before a core can write a line, every other copy of that line must be made invalid. So each time the pass ahead raises a counter, it must first take the line away from all the waiting readers. The one pass that everyone is waiting for is the one that gets slowed down the most.
+
+A better design keeps one counter per **pass** instead. `done[p * PAD]` counts how many pairs pass `p` has finished. Pass `p` reads only the counter of the pass ahead, `done[(p − 1) * PAD]`, and writes only its own. Each counter has exactly one writer and one reader, so no line is fought over by many cores.
+
+Because the counter now counts pairs, the wait changes too. Before pair `i`, pass `p` waits until the pass ahead has finished `i + 1 + GAP` pairs, which are pairs 0 to `i + GAP`. Here is the whole function:
 
 ```c
 #define PAD 16   /* 16 ints = 64 bytes: one counter per cache line */
@@ -128,7 +138,7 @@ void pipeline_sort(int *a, int n) {
         int pairs = n - 1 - pass;                        /* this pass compares pairs 0 to pairs - 1 */
         for (int i = 0; i < pairs; i++) {
             if (pass > 0) {
-                int need = i + 1 + GAP;                  /* the pass ahead must be GAP past pair i + 1 */
+                int need = i + 1 + GAP;                  /* the pass ahead must have finished pair i + GAP */
                 if (need > pairs + 1)
                     need = pairs + 1;                    /* ... but it only has pairs + 1 pairs */
                 int seen;

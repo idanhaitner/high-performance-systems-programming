@@ -128,7 +128,7 @@ for (long i = 0; i < num_steps; i++) {
 double pi = step * sum;
 ```
 
-Compare it with the one-thread loop at the top of this lesson: the only change is one line. That is the main promise of OpenMP, parallel code that still reads like the plain version. With 4 threads it took 0.45 seconds.
+Compare it with the one-thread loop at the top of this lesson: the only change is one line. That is the main promise of OpenMP, parallel code that still reads like the plain version. With 4 threads it took 0.45 seconds, about as fast as versions 2 and 3.
 
 :::definition id=def-reduction title="Reduction" source="Lecture 7 - OpenMP.pdf"
 A **reduction** combines many values into one with an operation such as + or max. The clause `reduction(op:var)` gives each thread a private copy of `var`, starting at the neutral value of `op`, and at the end combines all the copies and the original value of `var` with `op`.
@@ -171,17 +171,20 @@ The operation decides the starting value of each private copy:
 | `*` | 1 | products |
 | `min` | the largest value the type can hold | smallest element |
 | `max` | the smallest value the type can hold | largest element |
-| `&&` | 1 (true) | "are all of them ...?" |
+| `&&` (logical and) | 1 (true) | "are all of them ...?" |
 | logical or | 0 (false) | "is any of them ...?" |
-| bitwise and, or, xor | all bits 1, then 0, then 0 | bit masks |
+| `&` (bitwise and) | all bits 1 | bit masks |
+| bitwise or | all bits 0 | bit masks |
+| `^` (bitwise xor) | all bits 0 | bit masks |
 
-In the clause you write logical or as `reduction(||:x)`, and the bitwise ones as `&`, `|`, and `^`.
+You write the operation before the colon. Logical or is written `||`, as in `reduction(||:found)`, and bitwise or is written `|`, as in `reduction(|:mask)`.
 
 One loop can have several reductions at once:
 
 ```c
 int sum = 0, positives = 0, biggest = INT_MIN;
-#pragma omp parallel for reduction(+:sum, positives) reduction(max:biggest)
+#pragma omp parallel for reduction(+:sum, positives) \
+                         reduction(max:biggest)
 for (int i = 0; i < n; i++) {
     sum += a[i];
     positives += (a[i] > 0);
@@ -190,7 +193,7 @@ for (int i = 0; i < n; i++) {
 }
 ```
 
-For the array `{4, -2, 7, 3, 0, 8, 6, -1}` this gives `sum = 25`, `positives = 5`, and `biggest = 8`. `INT_MIN` comes from `<limits.h>`.
+The `\` at the end of the first line continues the `#pragma` on the next line. For the array `{4, -2, 7, 3, 0, 8, 6, -1}` this gives `sum = 25`, `positives = 5`, and `biggest = 8`. `INT_MIN` comes from `<limits.h>`.
 
 :::trap
 Floating-point addition gives slightly different results when you change the order of the additions, because each step rounds. A reduction adds the partial sums in a different order than the one-thread loop. Expect the last few digits of a `double` sum to differ, and compare results with a small tolerance, not with `==`.
