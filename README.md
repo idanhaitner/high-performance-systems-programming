@@ -10,7 +10,7 @@ No prior C or systems knowledge is assumed. Every term is explained before it is
 
 ## What's in the course
 
-The course has 7 lectures and 3 reviews so far. Read a lecture's lessons first, then do its practice.
+The course has 8 lectures and 3 reviews. Together they cover every subject in the official syllabus. Read a lecture's lessons first, then do its practice.
 
 | Lecture | Lessons | Practice questions | Coding exercises |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ The course has 7 lectures and 3 reviews so far. Read a lecture's lessons first, 
 | 5. Threads in C | 8 | 6 | 4 |
 | 6. Cache coherence | 7 | 11 | 2 |
 | 7. OpenMP | 8 | 11 | 4 |
+| 8. GPUs and CUDA | 11 | 13 | 4 |
 
 | Review | Comes after | Covers |
 | --- | --- | --- |
@@ -29,13 +30,6 @@ The course has 7 lectures and 3 reviews so far. Read a lecture's lessons first, 
 | 3. The whole course so far | Lecture 6 | Lectures 1 to 6, in the style of the exam |
 
 Each review has 13 questions and 2 coding exercises.
-
-### Still to come
-
-The official syllabus has two more subjects. They are not on the site yet:
-
-- **GPU architecture and an introduction to CUDA.** A GPU (graphics processing unit) runs thousands of simple threads at once, and CUDA is the C extension used to program one.
-- **Efficient CUDA and CPU to GPU performance.** How to arrange memory and work so the GPU stays busy, and when a GPU beats the processor's own cores.
 
 **Lecture 1 lessons**
 
@@ -114,6 +108,20 @@ The official syllabus has two more subjects. They are not on the site yet:
 6. One thread at a time: `critical`, `atomic`, and locks
 7. Tasks: parallel work without a loop counter
 8. A pipelined bubble sort, and OpenMP or Pthreads
+
+**Lecture 8 lessons**
+
+1. Why a graphics card: the GPU and CUDA
+2. Grids, blocks, and threads: which element is mine?
+3. Your first kernel: writing it, starting it, checking it
+4. Two memories: copying data to the GPU and back
+5. Measuring GPU speed: when a fast kernel loses
+6. The GPU's memories and coalesced reads
+7. Shared memory: barriers and bank conflicts
+8. Tiled matrix multiplication: reusing data in shared memory
+9. Keeping the GPU busy: warps, occupancy, and divergence
+10. Faster copies with pinned memory
+11. CUDA streams: copying and computing at the same time
 
 ## How you learn on the site
 

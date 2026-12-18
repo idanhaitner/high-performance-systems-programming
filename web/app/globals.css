@@ -818,7 +818,7 @@ button.glossary-cover { width: 100%; border-color: transparent; border-radius: v
 .page ol.session-lessons { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .page ol.session-lessons li { margin: 0; }
 .session-lessons a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px; border: 2px solid var(--edge); border-radius: var(--r-pill); color: var(--on-card); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
-.session-lessons a span { color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.session-lessons a > span:first-child { color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .session-lessons a:hover { background: var(--mint); }
 .session-source { margin: 24px 0 0; padding-top: 12px; border-top: 2px dashed var(--line); color: var(--muted); font-size: 0.9375rem; }
 .chapter-hop.is-practice { background: var(--sun); color: var(--on-card); }

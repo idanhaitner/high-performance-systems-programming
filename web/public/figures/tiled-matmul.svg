@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" role="img">
+
+<style>
+  .t { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #1b1740; }
+  .m { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #4f4a75; }
+  .w { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #ffffff; }
+  .step { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .step { animation: appear 0.45s ease both; }
+  }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .step { animation: none !important; opacity: 1 !important; }
+  }
+</style>
+
+  <rect width="720" height="280" fill="#f7f6ff"/>
+  <text x="24" y="32" class="t" font-size="16" font-weight="700">Tiled matrix multiplication: one output tile, two phases</text>
+  <g class="step" style="animation-delay:0.10s">
+  <text x="102" y="70" class="t" font-size="14" text-anchor="middle" font-weight="700">A</text>
+  <rect x="30" y="80" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="66" y="80" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="102" y="80" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="138" y="80" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="30" y="116" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="66" y="116" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="102" y="116" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="138" y="116" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="30" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="66" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="102" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="138" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="30" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="66" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="102" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="138" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="28" y="78" width="73" height="73" rx="5" fill="none" stroke="#2fa37a" stroke-width="3"/>
+  <rect x="100" y="78" width="73" height="73" rx="5" fill="none" stroke="#e2603f" stroke-width="3"/>
+  </g>
+  <g class="step" style="animation-delay:0.10s">
+  <text x="190" y="158" class="t" font-size="22" text-anchor="middle">×</text>
+  </g>
+  <g class="step" style="animation-delay:0.20s">
+  <text x="292" y="70" class="t" font-size="14" text-anchor="middle" font-weight="700">B</text>
+  <rect x="220" y="80" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="256" y="80" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="292" y="80" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="328" y="80" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="220" y="116" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="256" y="116" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="292" y="116" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="328" y="116" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="220" y="152" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="256" y="152" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="292" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="328" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="220" y="188" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="256" y="188" width="33" height="33" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="292" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="328" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="218" y="78" width="73" height="73" rx="5" fill="none" stroke="#2fa37a" stroke-width="3"/>
+  <rect x="218" y="150" width="73" height="73" rx="5" fill="none" stroke="#e2603f" stroke-width="3"/>
+  </g>
+  <g class="step" style="animation-delay:0.20s">
+  <text x="380" y="158" class="t" font-size="22" text-anchor="middle">=</text>
+  </g>
+  <g class="step" style="animation-delay:0.30s">
+  <text x="482" y="70" class="t" font-size="14" text-anchor="middle" font-weight="700">C</text>
+  <rect x="410" y="80" width="33" height="33" rx="3" fill="#2f4fd6" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="446" y="80" width="33" height="33" rx="3" fill="#2f4fd6" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="482" y="80" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="518" y="80" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="410" y="116" width="33" height="33" rx="3" fill="#2f4fd6" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="446" y="116" width="33" height="33" rx="3" fill="#2f4fd6" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="482" y="116" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="518" y="116" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="410" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="446" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="482" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="518" y="152" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="410" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="446" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="482" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <rect x="518" y="188" width="33" height="33" rx="3" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  </g>
+  <g class="step" style="animation-delay:0.45s">
+  <rect x="580" y="80" width="22" height="14" rx="6" fill="none"/>
+  <rect x="580" y="80" width="22" height="14" rx="3" fill="none" stroke="#2fa37a" stroke-width="3"/>
+  <text x="610" y="92" class="t" font-size="12" text-anchor="start">phase 0</text>
+  <rect x="580" y="106" width="22" height="14" rx="3" fill="none" stroke="#e2603f" stroke-width="3"/>
+  <text x="610" y="118" class="t" font-size="12" text-anchor="start">phase 1</text>
+  <rect x="580" y="132" width="22" height="14" rx="3" fill="#e6e3ff" stroke="#4f4a75" stroke-width="1.5"/>
+  <text x="610" y="144" class="t" font-size="12" text-anchor="start">band used</text>
+  <rect x="580" y="158" width="22" height="14" rx="3" fill="#2f4fd6"/>
+  <text x="610" y="170" class="t" font-size="12" text-anchor="start">output tile</text>
+  </g>
+  <g class="step" style="animation-delay:0.60s">
+  <text x="24" y="256" class="m" font-size="12" text-anchor="start">N = 4, tiles of 2 × 2. Block (0, 0) computes the top-left tile of C in two phases, moving right along A and down along B.</text>
+  </g>
+</svg>

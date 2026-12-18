@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 306" role="img">
+
+<style>
+  .t { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #1b1740; }
+  .m { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #4f4a75; }
+  .w { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #ffffff; }
+  .step { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .step { animation: appear 0.45s ease both; }
+  }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .step { animation: none !important; opacity: 1 !important; }
+  }
+</style>
+
+  <rect width="720" height="306" fill="#f7f6ff"/>
+  <text x="24" y="32" class="t" font-size="16" font-weight="700">Two memories: the host and the device</text>
+  <g class="step" style="animation-delay:0.08s">
+  <rect x="24" y="56" width="250" height="200" rx="10" fill="#e6e3ff" stroke="#2f4fd6" stroke-width="1.5"/>
+  <text x="149" y="80" class="t" font-size="13" text-anchor="middle" font-weight="700">HOST</text>
+  <rect x="89" y="94" width="120" height="34" rx="6" fill="#2f4fd6"/>
+  <text x="149" y="116" class="w" font-size="13" text-anchor="middle" font-weight="700">CPU</text>
+  <rect x="44" y="146" width="210" height="88" rx="8" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <text x="149" y="168" class="m" font-size="13" text-anchor="middle">host memory (RAM)</text>
+  <rect x="89" y="182" width="120" height="34" rx="6" fill="#ffffff" stroke="#2f4fd6" stroke-width="1.5"/>
+  <text x="149" y="204" class="t" font-size="13" text-anchor="middle" font-weight="700">h_A</text>
+  <text x="149" y="250" class="m" font-size="12" text-anchor="middle">malloc / free</text>
+  </g>
+  <g class="step" style="animation-delay:0.25s">
+  <rect x="446" y="56" width="250" height="200" rx="10" fill="#e6e3ff" stroke="#2f4fd6" stroke-width="1.5"/>
+  <text x="571" y="80" class="t" font-size="13" text-anchor="middle" font-weight="700">DEVICE</text>
+  <rect x="511" y="94" width="120" height="34" rx="6" fill="#2f4fd6"/>
+  <text x="571" y="116" class="w" font-size="13" text-anchor="middle" font-weight="700">GPU</text>
+  <rect x="466" y="146" width="210" height="88" rx="8" fill="#ffffff" stroke="#4f4a75" stroke-width="1.5"/>
+  <text x="571" y="168" class="m" font-size="13" text-anchor="middle">global memory</text>
+  <rect x="511" y="182" width="120" height="34" rx="6" fill="#ffffff" stroke="#2f4fd6" stroke-width="1.5"/>
+  <text x="571" y="204" class="t" font-size="13" text-anchor="middle" font-weight="700">d_A</text>
+  <text x="571" y="250" class="m" font-size="12" text-anchor="middle">cudaMalloc / cudaFree</text>
+  </g>
+  <g class="step" style="animation-delay:0.45s">
+  <path d="M282 150 L438 150" stroke="#2f4fd6" stroke-width="2" fill="none"/>
+  <path d="M438 150 L429.9 153.9 L429.9 146.1 Z" fill="#2f4fd6"/>
+  <text x="360" y="140" class="t" font-size="12" text-anchor="middle">H2D: host to device</text>
+  <path d="M438 190 L282 190" stroke="#e2603f" stroke-width="2" fill="none"/>
+  <path d="M282 190 L290.1 186.1 L290.1 193.9 Z" fill="#e2603f"/>
+  <text x="360" y="210" class="t" font-size="12" text-anchor="middle">D2H: device to host</text>
+  </g>
+  <g class="step" style="animation-delay:0.60s">
+  <text x="360" y="286" class="m" font-size="13" text-anchor="middle">Each side can only read its own memory. Data crosses only through cudaMemcpy.</text>
+  </g>
+</svg>

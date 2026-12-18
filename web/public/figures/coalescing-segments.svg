@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 272" role="img">
+
+<style>
+  .t { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #1b1740; }
+  .m { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #4f4a75; }
+  .w { font-family: Figtree, Heebo, system-ui, sans-serif; fill: #ffffff; }
+  .step { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .step { animation: appear 0.45s ease both; }
+  }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .step { animation: none !important; opacity: 1 !important; }
+  }
+</style>
+
+  <rect width="720" height="272" fill="#f7f6ff"/>
+  <text x="24" y="32" class="t" font-size="16" font-weight="700">One warp reading 32 floats: neighbors or a stride of 8</text>
+  <g class="step" style="animation-delay:0.10s">
+  <text x="24" y="90" class="t" font-size="13" text-anchor="start" font-weight="700">A[i]</text>
+  <rect x="152.0" y="70" width="132.5" height="30" rx="5" fill="#2f4fd6"/>
+  <rect x="156.0" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="171.5625" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="187.125" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="202.6875" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="218.25" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="233.8125" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="249.375" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="264.9375" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="288.5" y="70" width="132.5" height="30" rx="5" fill="#2f4fd6"/>
+  <rect x="292.5" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="308.0625" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="323.625" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="339.1875" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="354.75" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="370.3125" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="385.875" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="401.4375" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="425.0" y="70" width="132.5" height="30" rx="5" fill="#2f4fd6"/>
+  <rect x="429.0" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="444.5625" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="460.125" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="475.6875" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="491.25" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="506.8125" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="522.375" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="537.9375" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="561.5" y="70" width="132.5" height="30" rx="5" fill="#2f4fd6"/>
+  <rect x="565.5" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="581.0625" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="596.625" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="612.1875" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="627.75" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="643.3125" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="658.875" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <rect x="674.4375" y="76" width="13.5625" height="18" rx="2" fill="#ffffff"/>
+  <text x="423.0" y="122" class="m" font-size="12" text-anchor="middle">4 segments touched, all 128 bytes used</text>
+  </g>
+  <g class="step" style="animation-delay:0.35s">
+  <text x="24" y="180" class="t" font-size="13" text-anchor="start" font-weight="700">A[8 * i]</text>
+  <rect x="151.0" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="152.0" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="168.0625" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="169.0625" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="185.125" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="186.125" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="202.1875" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="203.1875" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="219.25" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="220.25" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="236.3125" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="237.3125" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="253.375" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="254.375" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="270.4375" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="271.4375" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="287.5" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="288.5" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="304.5625" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="305.5625" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="321.625" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="322.625" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="338.6875" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="339.6875" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="355.75" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="356.75" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="372.8125" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="373.8125" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="389.875" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="390.875" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="406.9375" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="407.9375" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="424.0" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="425.0" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="441.0625" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="442.0625" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="458.125" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="459.125" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="475.1875" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="476.1875" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="492.25" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="493.25" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="509.3125" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="510.3125" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="526.375" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="527.375" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="543.4375" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="544.4375" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="560.5" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="561.5" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="577.5625" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="578.5625" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="594.625" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="595.625" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="611.6875" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="612.6875" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="628.75" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="629.75" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="645.8125" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="646.8125" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="662.875" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="663.875" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <rect x="679.9375" y="160" width="15.0625" height="30" rx="3" fill="#c9c5e8"/>
+  <rect x="680.9375" y="166" width="2.5" height="18" rx="1" fill="#e2603f"/>
+  <text x="423.0" y="212" class="m" font-size="12" text-anchor="middle">32 segments touched (1,024 bytes), only 4 bytes of each used</text>
+  </g>
+  <g class="step" style="animation-delay:0.55s">
+  <text x="24" y="252" class="m" font-size="12" text-anchor="start">Each box is one 32-byte segment. Dark marks are the floats the 32 threads of a warp asked for.</text>
+  </g>
+</svg>
