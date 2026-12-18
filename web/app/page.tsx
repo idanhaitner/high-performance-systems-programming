@@ -68,7 +68,7 @@ const STEPS = [
   {
     tone: "coral",
     title: "Then do the practice",
-    body: "When you finish a lecture's lessons, its practice makes you use them, one step at a time: a new question, then C code you write and run right in the page. It ends with a lab you open in VS Code, a free code editor.",
+    body: "When you finish a lecture's lessons, its practice makes you use them, one step at a time: a new question, then C code you write and run right in the page. After every two lectures, a review mixes their questions together, so you practice picking the right idea.",
   },
   {
     tone: "sun",
@@ -327,7 +327,7 @@ export default function HomePage() {
                 practiceSummary: practiceSummary(session, "Mixed from every lecture it covers."),
               };
             })}
-            later="More lectures arrive through the semester: splitting loops across cores with OpenMP, and graphics cards."
+            later="More lectures arrive through the semester: graphics cards and CUDA, then making CUDA code fast."
           />
         </div>
       </section>
