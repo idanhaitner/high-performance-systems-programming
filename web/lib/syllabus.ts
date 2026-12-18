@@ -100,6 +100,7 @@ export const SUBJECTS: Subject[] = [
     title: "GPU architecture and an introduction to CUDA",
     short: "GPUs and CUDA",
     body: "A GPU (graphics processing unit) runs thousands of simple threads at once. CUDA is the language extension used to program one.",
+    lecture: 8,
   },
   {
     number: 9,
@@ -107,6 +108,7 @@ export const SUBJECTS: Subject[] = [
     title: "Efficient CUDA and CPU to GPU performance",
     short: "Fast CUDA",
     body: "Moving data between the processor and the graphics card is slow. You will learn to arrange memory and work so the GPU stays busy.",
+    lecture: 8,
   },
 ];
 

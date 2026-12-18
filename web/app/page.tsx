@@ -327,7 +327,7 @@ export default function HomePage() {
                 practiceSummary: practiceSummary(session, "Mixed from every lecture it covers."),
               };
             })}
-            later="More lectures arrive through the semester: splitting loops across cores with OpenMP, and graphics cards."
+            later="More lectures arrive through the semester."
           />
         </div>
       </section>

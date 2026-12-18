@@ -10,13 +10,18 @@ No prior C or systems knowledge is assumed. Every term is explained before it is
 
 ## What's in the course
 
-The course has 6 lectures so far. Read a lecture's lessons first, then do its practice.
+The course has 8 lectures so far. Read a lecture's lessons first, then do its practice.
 
-| | Lecture 1: Data, memory, and running programs | Lecture 2: Memory management | Lecture 3: Memory layout, alignment, and the cache | Lecture 4: Code optimization | Lecture 5: Threads in C | Lecture 6: Cache coherence |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Lessons** | 8 | 10 | 9 | 7 | 8 | 6 |
-| **Coding exercises** | 4 | 4 | 4 | 4 | 4 | 2 |
-| **Lab** | Stride timing | Stack limit | Matrix multiplication | Branches and running totals | Measuring thread speedup | Timing false sharing |
+| Lecture | Lessons | Coding exercises |
+| --- | --- | --- |
+| 1: Data, memory, and running programs | 8 | 4 |
+| 2: Memory management | 10 | 4 |
+| 3: Memory layout, alignment, and the cache | 9 | 4 |
+| 4: Code optimization | 7 | 4 |
+| 5: Threads in C | 8 | 4 |
+| 6: Cache coherence | 7 | 2 |
+| 7: OpenMP | 8 | 4 |
+| 8: GPUs and CUDA | 9 | 4 |
 
 **Lecture 1 lessons**
 
@@ -83,6 +88,30 @@ The course has 6 lectures so far. Read a lecture's lessons first, then do its pr
 4. Following one line through two cores
 5. Sharing patterns: true sharing and false sharing
 6. Coherence is not atomicity
+7. One program, six versions: Lectures 1 to 6 in one project
+
+**Lecture 7 lessons**
+
+1. OpenMP: one line that starts a team of threads
+2. Shared and private variables
+3. Splitting a loop: parallel for
+4. Adding up across threads: from a π program to reduction
+5. Schedules: which thread gets which iterations
+6. One thread at a time: critical, atomic, and locks
+7. Tasks: parallel work without a loop counter
+8. A pipelined bubble sort, and OpenMP or Pthreads
+
+**Lecture 8 lessons**
+
+1. Why a graphics card: the GPU and CUDA
+2. Grids, blocks, and threads: which element is mine?
+3. Your first kernel: writing it, starting it, checking it
+4. Two memories: copying data to the GPU and back
+5. Measuring GPU speed: when a fast kernel loses
+6. The GPU's memories: registers, global memory, and shared memory
+7. Tiled matrix multiplication: reusing data in shared memory
+8. Keeping the GPU busy: warps, occupancy, and divergence
+9. Faster copies: pinned memory and CUDA streams
 
 ## How you learn on the site
 
