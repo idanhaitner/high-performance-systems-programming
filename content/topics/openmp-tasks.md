@@ -138,10 +138,12 @@ In the list walk, someone replaces `shared(p)` with `private(p)` on the task, in
 
 A task can create more tasks. That is what the graph search in the previous lesson needed: exploring a node finds new WHITE neighbors, and each one becomes a new task.
 
+Here a graph node is a `Vertex`, a structure that holds its number of neighbors, `degree`, and an array of pointers to them, `neighbors`. `claim(u)` is the one-step "if WHITE, make it GRAY" from the previous lesson, and it returns true only for the thread that changed the color.
+
 ```c
-void visit(Node *v) {
+void visit(Vertex *v) {
     for (int k = 0; k < v->degree; k++) {
-        Node *u = v->neighbors[k];
+        Vertex *u = v->neighbors[k];
         if (claim(u)) {            /* turns u from WHITE to GRAY, once */
             #pragma omp task firstprivate(u)
             visit(u);

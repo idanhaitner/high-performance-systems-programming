@@ -57,6 +57,8 @@ changelog:
     note: Added Lecture 7, OpenMP, together with the eighth practice session (Tutorial 8), as eight lessons on starting a team of threads with one line, shared and private variables, splitting loops, adding up results with reduction, choosing a schedule for uneven work, critical sections, atomics, and locks, tasks for linked lists and graphs, and a pipelined bubble sort that ends with OpenMP against Pthreads. Its practice has 11 questions and four coding exercises that run on real OpenMP threads. Lecture 6 also gained a closing lesson from the seventh practice session (Tutorial 7) that takes one program through six versions, from a slow first draft to a fast parallel one.
   - date: 2026-12-15
     note: Removed the labs from every lecture's practice. Each practice now has only its questions and coding exercises, all done in the page.
+  - date: 2026-12-18
+    note: Reviewed Lecture 7 for clarity. The pipelined bubble sort now first keeps one counter per element, so each of its four problems follows from the code before it. Lecture 7 also explains a loop clause before its first use, lists each reduction operator on its own row, and names the graph type in the tasks lesson.
 lectures:
   - id: lecture-1
     number: 1
