@@ -68,7 +68,7 @@ const STEPS = [
   {
     tone: "coral",
     title: "Then do the practice",
-    body: "When you finish a lecture's lessons, its practice makes you use them, one step at a time: a new question, then C code you write and run right in the page. It ends with a lab you open in VS Code, a free code editor.",
+    body: "When you finish a lecture's lessons, its practice makes you use them, one step at a time: a new question, then C code you write and run right in the page. After every two lectures, a review mixes their questions together, so you practice picking the right idea.",
   },
   {
     tone: "sun",
@@ -213,8 +213,8 @@ export default function HomePage() {
           <p className="sec-intro">
             Nine subjects in three parts, in the order you study them. You start with C, learn to make programs fast,
             and finish by running work on many processor cores and on a graphics card. Subjects 1 to 7 are Lectures 1
-            to 7 and are already on the site, with a review after every two lectures that mixes them together. The rest
-            arrive through the semester.
+            to 7, and subjects 8 and 9 together are Lecture 8. Every one is on the site, with a review after every two
+            lectures that mixes them together.
           </p>
           {PARTS.map((part) => (
             <div className="syl-part" key={part.id}>
@@ -327,7 +327,7 @@ export default function HomePage() {
                 practiceSummary: practiceSummary(session, "Mixed from every lecture it covers."),
               };
             })}
-            later="More lectures arrive through the semester."
+            later="That is the whole course: every subject in the syllabus is on the site."
           />
         </div>
       </section>

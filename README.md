@@ -10,18 +10,26 @@ No prior C or systems knowledge is assumed. Every term is explained before it is
 
 ## What's in the course
 
-The course has 8 lectures so far. Read a lecture's lessons first, then do its practice.
+The course has 8 lectures and 3 reviews. Together they cover every subject in the official syllabus. Read a lecture's lessons first, then do its practice.
 
-| Lecture | Lessons | Coding exercises |
+| Lecture | Lessons | Practice questions | Coding exercises |
+| --- | --- | --- | --- |
+| 1. Data, memory, and running programs | 8 | 5 | 4 |
+| 2. Memory management | 10 | 6 | 4 |
+| 3. Memory layout, alignment, and the cache | 9 | 6 | 4 |
+| 4. Code optimization | 7 | 6 | 4 |
+| 5. Threads in C | 8 | 6 | 4 |
+| 6. Cache coherence | 7 | 11 | 2 |
+| 7. OpenMP | 8 | 11 | 4 |
+| 8. GPUs and CUDA | 11 | 13 | 4 |
+
+| Review | Comes after | Covers |
 | --- | --- | --- |
-| 1: Data, memory, and running programs | 8 | 4 |
-| 2: Memory management | 10 | 4 |
-| 3: Memory layout, alignment, and the cache | 9 | 4 |
-| 4: Code optimization | 7 | 4 |
-| 5: Threads in C | 8 | 4 |
-| 6: Cache coherence | 7 | 2 |
-| 7: OpenMP | 8 | 4 |
-| 8: GPUs and CUDA | 11 | 4 |
+| 1. Data, memory, and pointers | Lecture 2 | Lectures 1 and 2 |
+| 2. Memory layout, the cache, and faster code | Lecture 4 | Lectures 3 and 4, with a few from 1 and 2 |
+| 3. The whole course so far | Lecture 6 | Lectures 1 to 6, in the style of the exam |
+
+Each review has 13 questions and 2 coding exercises.
 
 **Lecture 1 lessons**
 
@@ -94,10 +102,10 @@ The course has 8 lectures so far. Read a lecture's lessons first, then do its pr
 
 1. OpenMP: one line that starts a team of threads
 2. Shared and private variables
-3. Splitting a loop: parallel for
+3. Splitting a loop: `parallel for`
 4. Adding up across threads: from a π program to reduction
 5. Schedules: which thread gets which iterations
-6. One thread at a time: critical, atomic, and locks
+6. One thread at a time: `critical`, `atomic`, and locks
 7. Tasks: parallel work without a loop counter
 8. A pipelined bubble sort, and OpenMP or Pthreads
 
@@ -121,7 +129,6 @@ The course has 8 lectures so far. Read a lecture's lessons first, then do its pr
 - **Practice** walks through a lecture one step at a time: reasoning questions, small code questions, and larger exercises.
 - **Coding exercises** open in an editor in the page. **Run** shows what your code prints, and **Submit** checks it against test cases. Hints and a full solution are there if you get stuck, and an **Assembly** tab shows the machine instructions the compiler made.
 - **Reviews** sit between lectures: after Lecture 2, after Lecture 4, and after Lecture 6. Each one mixes questions from every lecture it covers, so you have to recall which idea fits, and the link back to the lesson appears only after you answer. Getting through a review means you are ready to move on.
-- **Labs** are downloaded as a zip and done on your own computer with `gcc` and `make`. Each one ends with a final exercise that uses the whole lecture.
 - **Search and a glossary** let you look up any term.
 
 Your progress is saved in your browser's local storage, so there is no account to create. It stays on that one browser and device.
@@ -135,7 +142,7 @@ You need:
 
 - [Node.js](https://nodejs.org) 22 (the version CI uses)
 - Python 3 (the content exporter uses only the standard library)
-- `gcc` and `make`, only for checking exercises and doing the labs
+- `gcc`, only for checking exercises
 
 ```bash
 git clone https://github.com/idanhaitner/high-performance-systems-programming.git
@@ -161,10 +168,8 @@ All the course content lives in plain text under `content/`. At build time, a sm
 
 ```mermaid
 flowchart LR
-    A["content/<br>lessons, practice,<br>exercises, labs"] --> B["export_course.py<br>parses to JSON"]
+    A["content/<br>lessons, practice,<br>reviews, exercises"] --> B["export_course.py<br>parses to JSON"]
     B --> C["Next.js<br>static export"]
-    A --> D["build-labs.mjs<br>zips each lab"]
-    D --> C
     C --> E["GitHub Pages"]
     E --> F["Your browser"]
     F <-->|"your C code and its output"| G["godbolt.org"]
@@ -184,17 +189,16 @@ The stack:
 ```text
 high-performance-systems-programming/
 ├── content/                 The course itself
-│   ├── course.yml           Course outline, lecture summaries, changelog, glossary
+│   ├── course.yml           Course outline, lecture and review summaries, changelog, glossary
 │   ├── topics/              One Markdown file per lesson
 │   ├── sessions/            One Markdown file per lecture's practice or review
-│   ├── exercises/           Browser coding exercises, one folder each
-│   └── labs/                Labs done on your own computer, one folder each
+│   └── exercises/           Browser coding exercises, one folder each
 └── web/                     The Next.js site
     ├── app/                 Pages: home, lessons, practice, glossary
     ├── components/          Interface, with the practice workspace in session/
     ├── lib/                 Course loading, running code, progress, unit tests
     ├── public/              Figures and other static files
-    └── scripts/             Content exporter, lab zipper, and checks
+    └── scripts/             Content exporter and checks
 ```
 
 ## Adding or changing content
@@ -209,7 +213,6 @@ Lessons and practice sessions are Markdown with a small header and `:::` blocks 
 | `:::problem` | A longer question |
 | `:::learn` | A reading step in a practice session |
 | `:::exercise ref=<id>` | Places a coding exercise in a practice session |
-| `:::lab ref=<id>` | Places a lab in a practice session |
 
 A question looks like this. The `[x]` marks the right answer:
 
@@ -239,8 +242,6 @@ A **coding exercise** is a folder in `content/exercises/` with four files:
 | `solution.c` | A finished answer |
 | `test.c` | The test cases behind **Submit** |
 
-A **lab** is a folder in `content/labs/` with a `README.md`, a `Makefile`, starter code, `tests/`, a `final/` exercise, and a `solution/` folder. The `solution/` folder is left out of the zip that readers download.
-
 All content is written for someone starting from zero, so explain a word before you use it, and start from an everyday picture before the formal rule.
 
 ## Tests and checks
@@ -251,7 +252,7 @@ Run these from `web`. CI runs the first four on every pull request into `main`.
 | --- | --- |
 | `npm test` | Unit tests, including content rules such as questions that must stand on their own |
 | `python3 -m unittest discover -s scripts/course-export -p 'test_*.py'` | The content exporter |
-| `npm run check:exercises` | Compiles and runs every exercise's starter and solution, and every lab's solution |
+| `npm run check:exercises` | Compiles and runs every exercise's starter and solution |
 | `npm run build` | Builds the full static site |
 
 There are also browser checks that you run by hand. They need a dev server on port 8732 and a Playwright browser:
