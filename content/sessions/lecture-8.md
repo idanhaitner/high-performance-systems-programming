@@ -93,6 +93,16 @@ Threads next to each other in a warp differ in `threadIdx.x`, so in `col`. In `M
 :::exercise ref=ex-warp-segments lesson=gpu-memory-hierarchy
 :::
 
+:::check id=q-gpu-bank-stride lesson=gpu-shared-memory
+Shared memory has 32 banks, and the 4-byte word `w` is in bank `w mod 32`. Each of the 32 threads of a warp reads `tile[4 * threadIdx.x]` from a shared `float` array. How many steps does the read take?
+
+- [ ] 1, because every thread reads a different word
+- [x] 4, because the threads use only 8 banks, with 4 different words in each
+- [ ] 32, because every thread waits for the same bank
+
+Thread `t` reads word `4t`, in bank `4t mod 32`, which is one of banks 0, 4, 8, up to 28. That is 8 banks for 32 threads, so each bank serves 4 different words in turn. Different words in one bank are a bank conflict, even though no two threads read the same word.
+:::
+
 :::check id=q-gpu-tile-reuse lesson=tiled-matrix-multiplication
 A block of 8 × 8 threads computes an 8 × 8 tile of C, loading 8 × 8 tiles of A and B into shared memory each phase. How many global-memory reads does one phase make, against the simple kernel where each thread reads its own 8 elements of A and 8 of B?
 
@@ -126,7 +136,7 @@ In a kernel with blocks of 128 threads, `if (threadIdx.x >= 32)` chooses between
 Threads 0 to 31 are warp 0 and all take the second branch. Threads 32 to 127 are warps 1 to 3 and all take the first. No warp has threads on both sides of the condition.
 :::
 
-:::check id=q-gpu-streams-overlap lesson=pinned-memory-and-streams
+:::check id=q-gpu-streams-overlap lesson=cuda-streams
 A program splits its data into 4 chunks, and puts each chunk's copy in, kernel, and copy out into its own stream with `cudaMemcpyAsync`. The host arrays come from `malloc`. Why might the copies still not overlap with the kernels?
 
 - [ ] Four streams are too few to overlap anything
@@ -136,7 +146,7 @@ A program splits its data into 4 chunks, and puts each chunk's copy in, kernel, 
 Copies from pageable memory go through a staging buffer and do not overlap with other GPU work. Allocating the host arrays with `cudaMallocHost` makes them pinned, so the copy hardware can work while the kernels run.
 :::
 
-:::check id=q-gpu-pipeline lesson=pinned-memory-and-streams
+:::check id=q-gpu-pipeline lesson=cuda-streams
 A job is cut into 8 chunks, and each chunk's copy in, kernel, and copy out take 5 ms each. With ideal overlap, how long does the whole job take?
 
 - [ ] 120 ms

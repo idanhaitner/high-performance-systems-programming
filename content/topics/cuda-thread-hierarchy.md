@@ -52,9 +52,9 @@ Blocks have 128 threads each. What is the global index of thread 5 in block 3?
 
 - [ ] 133
 - [x] 389
-- [ ] 8
+- [ ] 643
 
-Blocks 0, 1, and 2 come first, with 128 threads each, which is 384 threads. Thread 5 of block 3 comes 5 after that: 3 × 128 + 5 = 389.
+Blocks 0, 1, and 2 come first, with 128 threads each, which is 384 threads. Thread 5 of block 3 comes 5 after that: 3 × 128 + 5 = 389. The answer 643 swaps the block and the thread: 5 × 128 + 3.
 :::
 
 ## How many blocks? Round up, then guard
@@ -88,19 +88,26 @@ This `if` is called the **bounds check** or **guard**. Forgetting it is one of t
 
 ## Two dimensions for images and matrices
 
-An image or a matrix has rows and columns, so it is easier to give each thread an `x` (column) and a `y` (row). CUDA lets blocks and grids have two dimensions. The type `dim3` holds up to three sizes:
+An image or a matrix has rows and columns, so it is easier to give each thread an `x` (column) and a `y` (row). CUDA lets blocks and grids have two dimensions. The type `dim3` holds up to three sizes, called `x`, `y`, and `z`. The line `dim3 block(16, 16);` makes one with `x = 16` and `y = 16`, and `z` is 1 when you leave it out. (This way of giving values when you create a variable comes from C++, which CUDA files may use.)
 
 ```c
-dim3 block(16, 16);                                  /* 16 × 16 = 256 threads */
-dim3 grid((width + block.x - 1) / block.x,           /* blocks across */
-          (height + block.y - 1) / block.y);         /* blocks down */
+/* 16 × 16 = 256 threads per block */
+dim3 block(16, 16);
+
+/* enough blocks across and down to cover the image */
+dim3 grid((width + block.x - 1) / block.x,
+          (height + block.y - 1) / block.y);
+
+invert<<<grid, block>>>(d_img, width, height);
 ```
+
+The last line starts a kernel called `invert` with that grid and block shape. The next lesson explains this launch syntax in detail.
 
 Inside the kernel, each thread computes its column and its row with the same formula as before, once with `.x` and once with `.y`:
 
 ```c
-int x = blockIdx.x * blockDim.x + threadIdx.x;       /* column */
-int y = blockIdx.y * blockDim.y + threadIdx.y;       /* row */
+int x = blockIdx.x * blockDim.x + threadIdx.x;  /* column */
+int y = blockIdx.y * blockDim.y + threadIdx.y;  /* row */
 if (x < width && y < height)
     out[y * width + x] = ...;
 ```
@@ -149,7 +156,7 @@ Across: `(50 + 15) / 16 = 65 / 16 = 4`. Down: `(20 + 15) / 16 = 35 / 16 = 2`. Ro
 :::check id=prac-cuda-2d-thread-q2
 Thread (2, 3) of block (3, 1) has `x` = {{=50|35|51}}, so the guard `x < width` {{=stops it|lets it write}}.
 
-`x = 3 × 16 + 2 = 50` and `y = 1 × 16 + 3 = 19`. Columns go from 0 to 49, so column 50 is past the right edge. Without the guard this thread would write the first pixel of the next row by mistake.
+`x = 3 × 16 + 2 = 50` and `y = 1 × 16 + 3 = 19`. Columns go from 0 to 49, so column 50 is past the right edge. Without the guard this thread would write `img[19 × 50 + 50]`, which is `img[1000]`: one past the end of the 1,000-pixel image. On any row but the last, the same mistake would change the first pixel of the next row.
 :::
 :::
 

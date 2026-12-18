@@ -11,12 +11,12 @@ Lectures 5 to 7 split work across the few cores of one processor. Lecture 8 move
 
 Think of two ways to move 1,000 people across a city. A sports car carries 2 people very fast. A fleet of 100 slow buses carries everyone at once. The car wins for one trip. The buses win when there are many people to move.
 
-The processor in your computer is called the **CPU** (central processing unit). It is the sports car. It has a few powerful cores, maybe 4 to 16. Each core runs one stream of instructions as fast as possible. It has big caches, branch prediction, and the other tricks from Lecture 4, all built to finish **one task quickly**.
+The processor in your computer is called the **CPU** (central processing unit). It is the sports car. It has a few powerful cores, maybe 4 to 16. Each core runs one sequence of instructions as fast as possible. It has big caches (Lecture 3) and branch prediction (Lecture 4), all built to finish **one task quickly**.
 
 A **GPU** (graphics processing unit) is the bus fleet. It was built to color millions of screen pixels, where every pixel needs the same small calculation. So a GPU has thousands of simple cores. Each one is slower than a CPU core, but together they finish **a huge number of small, similar tasks** at once.
 
 :::definition id=def-cpu title="CPU" source="Lecture 8 - GPU and CUDA.pdf"
-**CPU**: the main processor. A few strong cores, each built to finish one stream of work fast.
+**CPU**: the main processor. A few strong cores, each built to finish one sequence of instructions fast.
 :::
 
 :::definition id=def-gpu title="GPU" source="Lecture 8 - GPU and CUDA.pdf"
@@ -49,7 +49,7 @@ CUDA uses three words for the pieces:
 
 ## What CUDA is
 
-**CUDA** is NVIDIA's way to program its GPUs. It is C (and C++) with a few additions: a word that marks a function as a kernel, a special syntax to start a kernel on many threads, and library functions to manage the GPU's memory. A CUDA file usually ends in `.cu` and is compiled with NVIDIA's compiler, `nvcc`, instead of `gcc`.
+**CUDA** is the way to program the GPUs made by NVIDIA, the company that makes most of the graphics cards used for computing. It is C (and C++) with a few additions: a word that marks a function as a kernel, a special syntax to start a kernel on many threads, and library functions to manage the GPU's memory. A CUDA file usually ends in `.cu` and is compiled with NVIDIA's compiler, `nvcc`, instead of `gcc`.
 
 Here is the shape of every CUDA program you will write in Lecture 8:
 
@@ -77,8 +77,8 @@ Adding 1 to each number is the same small step on a huge amount of data, and no 
 In CUDA, which side runs `main` and starts the kernels?
 
 - [x] The host, which is the CPU
-- [ ] The device, which is the GPU
-- [ ] Each kernel starts itself when its data arrives
+- [ ] The device, which is the GPU, because it does the heavy work
+- [ ] Neither: the operating system starts each kernel when its data is ready
 
 The CPU, called the host, runs the program and hands work to the GPU, called the device. The device only runs the kernels the host starts.
 :::

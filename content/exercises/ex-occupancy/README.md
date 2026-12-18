@@ -2,7 +2,7 @@
 title: Work out a kernel's occupancy
 ---
 
-An SM can only hold as many blocks as its scarcest resource allows: thread slots, warp slots, block slots, registers, or shared memory. Occupancy is the number of resident warps as a share of the most the SM can hold.
+An SM, one of the GPU's processing units, can only hold as many blocks as its scarcest resource allows: thread slots, warp slots, block slots, registers, or shared memory. A warp is a group of 32 threads. Occupancy is the number of resident warps, the warps the SM holds at once, as a share of the most it can hold.
 
 Take an SM that holds at most 2048 threads, 64 warps, and 16 blocks, and has 65,536 registers and 65,536 bytes of shared memory. Write `occupancy_percent(threads, regs, shared)`, where `threads` is the number of threads per block (from 32 to 1024), `regs` the registers each thread uses (1 or more), and `shared` the bytes of shared memory each block uses (0 or more). A block needs `threads / 32` warps, rounded up. Find how many blocks fit under each limit, take the smallest, and return the resident warps as a percentage of 64, rounded down to a whole number. A `shared` of 0 sets no limit.
 

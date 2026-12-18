@@ -42,8 +42,8 @@ The host starts a kernel with a special syntax, three angle brackets on each sid
 myKernel<<<grid, block>>>(arguments);
 ```
 
-- `grid` is the number of blocks.
-- `block` is the number of threads in each block.
+- `grid` is the number of blocks: a plain number, or a `dim3` for a two-dimensional grid.
+- `block` is the number of threads in each block, again a number or a `dim3`.
 - The arguments are passed to every thread, like a normal function call.
 
 So `compute<<<4, 128>>>(d_A, N);` creates 4 blocks of 128 threads, 512 threads in total, and every one of them runs `compute` with the same `d_A` and `N`. The usual way to choose the numbers is the one from the previous lesson:
@@ -93,19 +93,20 @@ A kernel must return `void`. It cannot hand back a value like a normal function,
 
 ## A first real kernel: sampling a curve
 
-A common first job is to compute a formula at many evenly spaced points. Take `y = sin(√x)` at `N` points from 0 to 2π. Point `i` is at `x = 2π · i / (N − 1)`, so each thread can compute its own `x` from its index. No input array is needed:
+A common first job is to compute a formula at many evenly spaced points. Take `y = sin(√x)` at `N` points from 0 to 2π, with `N` at least 2. Point `i` is at `x = 2π · i / (N − 1)`, so each thread can compute its own `x` from its index. No input array is needed:
 
 ```c
 __global__ void calculate(float *Y, int N) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < N) {
-        float x = 6.2831853f * i / (N - 1);   /* 2π · i / (N − 1) */
+        /* x = 2π · i / (N − 1) */
+        float x = 6.2831853f * i / (N - 1);
         Y[i] = sinf(sqrtf(x));
     }
 }
 ```
 
-Every thread computes one point, and no thread needs another thread's result.
+`sinf` and `sqrtf` are the `float` versions of `sin` and `sqrt` from `<math.h>`. Every thread computes one point, and no thread needs another thread's result.
 
 ## The host does not wait
 
@@ -113,8 +114,12 @@ When the host starts a kernel, the call **returns right away**, usually before t
 
 ```c
 calculate<<<blocks, threads>>>(d_Y, N);
-do_cpu_work();               /* runs while the GPU computes */
-cudaDeviceSynchronize();     /* the host waits here until the GPU is done */
+
+/* runs on the CPU while the GPU computes */
+do_cpu_work();
+
+/* the host waits here until the GPU is done */
+cudaDeviceSynchronize();
 ```
 
 This is useful: the CPU and the GPU work at the same time. But it means the host must not use the results before the GPU is finished. `cudaDeviceSynchronize()` makes the host wait until all the work it sent to the GPU has ended.
@@ -133,19 +138,21 @@ Do not mix this up with `__syncthreads()`, which you will meet later. `__syncthr
 
 A kernel can fail in two different places, and you check them in two different ways:
 
-1. **The launch** itself can be rejected, for example if you ask for more threads per block than the GPU allows. Check it right after the launch with `cudaGetLastError()`.
-2. **The run** can fail later, for example if a thread reads outside its array. Because the launch returned early, this error only shows up when the host waits, so check the value that `cudaDeviceSynchronize()` returns.
+1. **The launch** itself can be rejected, for example if you ask for more threads per block than the GPU allows (usually 1024). Check it right after the launch with `cudaGetLastError()`.
+2. **The run** can fail later, for example if a thread reads through a pointer that does not point to GPU memory, such as an address of host memory. Because the launch returned early, this error only shows up when the host waits, so check the value that `cudaDeviceSynchronize()` returns.
 
 ```c
 calculate<<<blocks, threads>>>(d_Y, N);
 
-cudaError_t err = cudaGetLastError();          /* was the launch accepted? */
+/* was the launch accepted? */
+cudaError_t err = cudaGetLastError();
 if (err != cudaSuccess) {
     fprintf(stderr, "%s\n", cudaGetErrorString(err));
     return 1;
 }
 
-err = cudaDeviceSynchronize();                 /* did the kernel run correctly? */
+/* did the kernel run correctly? */
+err = cudaDeviceSynchronize();
 if (err != cudaSuccess) {
     fprintf(stderr, "%s\n", cudaGetErrorString(err));
     return 1;
@@ -159,7 +166,7 @@ A launch that succeeds does not mean the kernel worked. If you skip the second c
 :::
 
 :::check id=chk-error-where
-A kernel reads past the end of its array. The host checks `cudaGetLastError()` right after the launch and gets `cudaSuccess`. Where will the error show up?
+A kernel reads through a pointer that holds a host address, which the GPU cannot reach. The host checks `cudaGetLastError()` right after the launch and gets `cudaSuccess`. Where will the error show up?
 
 - [ ] Nowhere, because the launch already succeeded
 - [x] In the value returned by the next `cudaDeviceSynchronize()`

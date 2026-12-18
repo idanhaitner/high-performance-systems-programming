@@ -58,7 +58,7 @@ changelog:
   - date: 2026-12-15
     note: Removed the labs from every lecture's practice. Each practice now has only its questions and coding exercises, all done in the page.
   - date: 2026-12-18
-    note: Added Lecture 8, GPUs and CUDA, as nine lessons on what a graphics card is good at, how its threads are grouped and find their data, writing and starting a kernel, copying data to the card and back, timing GPU work and why a fast kernel can still lose, the card's memories with coalescing, shared memory, and bank conflicts, tiled matrix multiplication, occupancy and warp divergence, and pinned memory with CUDA streams. Its practice has 12 questions and four coding exercises in plain C that play the role of the GPU.
+    note: Added Lecture 8, GPUs and CUDA, as eleven lessons on what a graphics card is good at, how its threads are grouped and find their data, writing and starting a kernel, copying data to the card and back, timing GPU work and why a fast kernel can still lose, the card's memories and coalesced reads, shared memory with barriers and bank conflicts, tiled matrix multiplication, occupancy and warp divergence, pinned memory, and CUDA streams. Its practice has 13 questions and four coding exercises in plain C that play the role of the GPU.
 lectures:
   - id: lecture-1
     number: 1
@@ -167,7 +167,7 @@ lectures:
       order, sharing data inside a group of threads, keeping the GPU busy while
       it waits, and copying the next piece of data while the current one is
       being computed.
-    topics: [gpu-and-cuda, cuda-thread-hierarchy, first-cuda-kernel, cuda-host-device-memory, gpu-timing, gpu-memory-hierarchy, tiled-matrix-multiplication, gpu-occupancy, pinned-memory-and-streams]
+    topics: [gpu-and-cuda, cuda-thread-hierarchy, first-cuda-kernel, cuda-host-device-memory, gpu-timing, gpu-memory-hierarchy, gpu-shared-memory, tiled-matrix-multiplication, gpu-occupancy, pinned-memory, cuda-streams]
     session: sessions/lecture-8.md
 
 reviews:
@@ -815,7 +815,7 @@ topics:
   - id: cuda-host-device-memory
     file: topics/cuda-host-device-memory.md
     title: "Two memories: copying data to the GPU and back"
-    summary: "The processor and the graphics card have separate memories. How to get memory on the card, copy data there and back, and put it all together in a complete program that adds two arrays."
+    summary: "The processor and the graphics card have separate memories. How to get memory on the card, copy data there and back, write a complete program, and follow the usual pattern for adding two arrays."
     exam_weight: taught
     prerequisites: [first-cuda-kernel]
     unlocks: [gpu-timing]
@@ -828,31 +828,45 @@ topics:
     unlocks: [gpu-memory-hierarchy]
   - id: gpu-memory-hierarchy
     file: topics/gpu-memory-hierarchy.md
-    title: "The GPU's memories: registers, global memory, and shared memory"
-    summary: "The graphics card's memories, from tiny and fast to large and slow, and three rules for using them: neighboring threads should read neighboring addresses, threads that share data must wait for each other, and they should not all queue at the same part of the fast memory."
+    title: "The GPU's memories and coalesced reads"
+    summary: "The graphics card's memories, from tiny and fast to large and slow, and the main rule for reading the large one quickly: threads that run together should read addresses that sit next to each other."
     exam_weight: taught
     prerequisites: [gpu-timing]
+    unlocks: [gpu-shared-memory]
+  - id: gpu-shared-memory
+    file: topics/gpu-shared-memory.md
+    title: "Shared memory: barriers and bank conflicts"
+    summary: "A small, fast memory that each group of threads shares: how to pass values between the threads, how to make them wait for each other so the values are ready, and how to keep them from queuing at the same part of it."
+    exam_weight: taught
+    prerequisites: [gpu-memory-hierarchy]
     unlocks: [tiled-matrix-multiplication]
   - id: tiled-matrix-multiplication
     file: topics/tiled-matrix-multiplication.md
     title: "Tiled matrix multiplication: reusing data in shared memory"
-    summary: "Multiplying two matrices on the graphics card, first the simple way, where every thread reads the same numbers again and again, then with small squares loaded once into fast memory and reused by many threads."
+    summary: "Multiplying two matrices on the graphics card, first the simple way, where every thread reads the same numbers again and again, then with small squares loaded once into fast memory and reused by many threads, worked through by hand on a 4 × 4 example."
     exam_weight: taught
-    prerequisites: [gpu-memory-hierarchy]
+    prerequisites: [gpu-shared-memory]
     unlocks: [gpu-occupancy]
   - id: gpu-occupancy
     file: topics/gpu-occupancy.md
     title: "Keeping the GPU busy: warps, occupancy, and divergence"
-    summary: "How the graphics card keeps working while threads wait for memory, how to count how many groups of threads it can keep ready, and how branches that split a group of 32 threads waste time."
+    summary: "How the graphics card keeps working while threads wait for memory, how to count how many groups of threads it can keep on hand, how to choose the number of threads per group, and how branches that split a group of 32 threads waste time."
     exam_weight: taught
     prerequisites: [tiled-matrix-multiplication]
-    unlocks: [pinned-memory-and-streams]
-  - id: pinned-memory-and-streams
-    file: topics/pinned-memory-and-streams.md
-    title: "Faster copies: pinned memory and CUDA streams"
-    summary: "Making copies to the graphics card faster with memory that stays in place, and hiding them by computing on one piece of the data while the next piece is still arriving. Ends with a summary of how to make GPU code fast."
+    unlocks: [pinned-memory]
+  - id: pinned-memory
+    file: topics/pinned-memory.md
+    title: "Faster copies with pinned memory"
+    summary: "Why copying normal memory to the graphics card is done twice behind the scenes, and how memory that the operating system promises to keep in place makes each copy faster without changing the calculation."
     exam_weight: taught
     prerequisites: [gpu-occupancy]
+    unlocks: [cuda-streams]
+  - id: cuda-streams
+    file: topics/cuda-streams.md
+    title: "CUDA streams: copying and computing at the same time"
+    summary: "Cutting the data into pieces and using queues of work so the graphics card computes on one piece while the next is still arriving. Ends with a summary of how to make GPU code fast."
+    exam_weight: taught
+    prerequisites: [pinned-memory]
     unlocks: []
 
 glossary:
@@ -1565,13 +1579,13 @@ glossary:
     topic: gpu-memory-hierarchy
     definition: "A read or write where the threads of a warp use neighboring addresses, so the hardware serves them with the fewest pieces of memory."
   - term: shared memory
-    topic: gpu-memory-hierarchy
+    topic: gpu-shared-memory
     definition: "A small, fast memory on each SM that the threads of one block share. Declared with __shared__."
   - term: __syncthreads
-    topic: gpu-memory-hierarchy
+    topic: gpu-shared-memory
     definition: "A barrier for one block: no thread of the block goes past it until every thread of the block has reached it."
   - term: bank conflict
-    topic: gpu-memory-hierarchy
+    topic: gpu-shared-memory
     definition: "When threads of a warp read different words in the same bank of shared memory, so the reads must take turns."
   - term: tile
     topic: tiled-matrix-multiplication
@@ -1589,12 +1603,36 @@ glossary:
     topic: gpu-occupancy
     definition: "When threads of one warp take different branches of an if, so the warp runs each branch in turn with some threads switched off."
   - term: pinned memory
-    topic: pinned-memory-and-streams
+    topic: pinned-memory
     definition: "Host memory, also called page-locked memory, that the operating system never moves or writes to disk, so the GPU can copy it directly."
   - term: DMA
-    topic: pinned-memory-and-streams
+    topic: pinned-memory
     definition: "Direct memory access: hardware that copies data between RAM and a device without the CPU moving each byte."
   - term: CUDA stream
-    topic: pinned-memory-and-streams
+    topic: cuda-streams
     definition: "An ordered queue of GPU work. Work in one stream runs in order; work in different streams may run at the same time."
+  - term: latency
+    topic: gpu-occupancy
+    definition: "How long you wait for one operation to finish, such as a read from memory."
+  - term: pageable memory
+    topic: pinned-memory
+    definition: "Normal host memory from malloc, which the operating system may move to another place in RAM or write out to disk."
+  - term: staging buffer
+    topic: pinned-memory
+    definition: "A buffer kept in place that CUDA copies pageable memory into before the hardware can send it to the GPU, so the copy is done twice."
+  - term: segment
+    topic: gpu-memory-hierarchy
+    definition: "A piece of 32 bytes in a row, starting at an address that is a multiple of 32. The GPU fetches global memory a segment at a time."
+  - term: bank (shared memory)
+    topic: gpu-shared-memory
+    definition: "One of the 32 parts that shared memory is split into. Word w is in bank w mod 32, and each bank hands out one word per step."
+  - term: constant memory
+    topic: gpu-shared-memory
+    definition: "A small area of GPU memory for values that kernels only read, declared with __constant__. It is fastest when all threads of a warp read the same value."
+  - term: default stream
+    topic: cuda-streams
+    definition: "The stream that copies and launches go into when no stream is named. In its classic behavior it waits for every other stream, and they wait for it."
+  - term: concurrent
+    topic: cuda-streams
+    definition: "Describes pieces of work that really run at the same time. Work in different CUDA streams can be concurrent; work in one stream cannot."
 exams: []

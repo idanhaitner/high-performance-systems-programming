@@ -21,7 +21,7 @@ The course has 8 lectures so far. Read a lecture's lessons first, then do its pr
 | 5: Threads in C | 8 | 4 |
 | 6: Cache coherence | 7 | 2 |
 | 7: OpenMP | 8 | 4 |
-| 8: GPUs and CUDA | 9 | 4 |
+| 8: GPUs and CUDA | 11 | 4 |
 
 **Lecture 1 lessons**
 
@@ -108,10 +108,12 @@ The course has 8 lectures so far. Read a lecture's lessons first, then do its pr
 3. Your first kernel: writing it, starting it, checking it
 4. Two memories: copying data to the GPU and back
 5. Measuring GPU speed: when a fast kernel loses
-6. The GPU's memories: registers, global memory, and shared memory
-7. Tiled matrix multiplication: reusing data in shared memory
-8. Keeping the GPU busy: warps, occupancy, and divergence
-9. Faster copies: pinned memory and CUDA streams
+6. The GPU's memories and coalesced reads
+7. Shared memory: barriers and bank conflicts
+8. Tiled matrix multiplication: reusing data in shared memory
+9. Keeping the GPU busy: warps, occupancy, and divergence
+10. Faster copies with pinned memory
+11. CUDA streams: copying and computing at the same time
 
 ## How you learn on the site
 

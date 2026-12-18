@@ -1,87 +1,15 @@
 ---
-id: pinned-memory-and-streams
-title: "Faster copies: pinned memory and CUDA streams"
+id: cuda-streams
+title: "CUDA streams: copying and computing at the same time"
 sources:
   - "Lecture 8 - GPU and CUDA.pdf"
 ---
 
-Earlier in Lecture 8, copying data to the GPU and back took 99% of the time of a simple job. This lesson attacks that cost in two ways. Pinned memory makes each copy faster. CUDA streams let copies and kernels run at the same time, so the GPU computes on one part of the data while the next part is still arriving. It ends with a summary of all of Lecture 8.
-
-## Pageable memory
-
-Memory you get with `malloc` is **pageable**. The operating system manages memory in **pages**, blocks of a few kilobytes. It may move a page to another place in RAM, or even write it out to disk to make room. Your program does not notice, because addresses are translated behind the scenes.
-
-That freedom is a problem for copies to the GPU. The GPU copies with **DMA** (direct memory access): a piece of hardware that moves data between RAM and the graphics card without the CPU copying each byte. DMA needs the data to stay put in RAM during the copy. Since a pageable page could move, CUDA first copies your data into a special buffer that cannot move, called a staging buffer, and only then lets the DMA run. Every copy is done twice.
-
-## Pinned memory
-
-**Pinned** memory, also called **page-locked** memory, is host memory that the operating system promises never to move or write to disk. The DMA hardware can copy straight from it to the GPU, with no staging copy.
-
-:::definition id=def-pageable-memory title="Pageable memory" source="Lecture 8 - GPU and CUDA.pdf"
-**Pageable memory**: normal host memory, which the operating system may move or write to disk.
-:::
-
-:::definition id=def-pinned-memory title="Pinned (page-locked) memory" source="Lecture 8 - GPU and CUDA.pdf"
-**Pinned (page-locked) memory**: host memory that stays in place in RAM, so the GPU can copy it directly.
-:::
-
-:::definition id=def-dma title="DMA" source="Lecture 8 - GPU and CUDA.pdf"
-**DMA** (direct memory access): hardware that copies data between RAM and a device without the CPU moving each byte.
-:::
-
-You get pinned memory with `cudaMallocHost` and free it with `cudaFreeHost`:
-
-```c
-float *h_A;
-cudaMallocHost(&h_A, bytes);     /* instead of malloc */
-/* ... use h_A as usual ... */
-cudaFreeHost(h_A);               /* instead of free */
-```
-
-`cudaHostAlloc(&h_A, bytes, cudaHostAllocDefault)` does the same thing. If the data is already in a `malloc` buffer, you can pin that buffer where it is, without copying it:
-
-```c
-cudaHostRegister(h_A, bytes, cudaHostRegisterDefault);   /* pin it */
-cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);
-cudaHostUnregister(h_A);                                 /* unpin it */
-free(h_A);
-```
-
-Finish every copy before you unpin or free a buffer.
-
-## What pinned memory bought
-
-The two experiments from earlier were run again, changing only how the host arrays were allocated:
-
-| | CPU | GPU, pageable | GPU, pinned |
-| --- | --- | --- | --- |
-| `C[i] = A[i] + B[i]` | 62 ms | 147.5 ms | 53.6 ms |
-| `C[i] = sin(sin(A[i] · B[i]))` | 249 ms | 147 ms | 53 ms |
-
-The kernels did not change at all. Faster copies alone cut the GPU time by about 2.75 times, and the simple addition went from slower than the CPU to faster than it.
-
-## When to pin
-
-Pinned memory is not free:
-
-- Pinning takes time, so allocate a pinned buffer **once** and reuse it for many copies. Pinning and freeing inside a loop can cost more than it saves.
-- Pinned pages cannot be moved or written to disk, so the operating system has less room to work with. Pinning a large share of RAM can slow down the whole computer.
-
-Pin the buffers you copy often, and measure.
-
-:::check id=chk-pinned-why
-Why is a copy from pinned memory to the GPU faster than from memory you got with `malloc`?
-
-- [ ] Pinned memory is a faster kind of RAM chip
-- [x] The DMA hardware can copy pinned pages directly, without first copying them into a staging buffer
-- [ ] Pinned memory is already on the graphics card
-
-Both are ordinary RAM. The difference is that pinned pages are promised to stay in place, so the copy hardware can read them directly. `malloc` memory first has to be copied into a buffer that stays in place.
-:::
+The previous lesson made each copy between the host and the device faster. This lesson hides the copies instead: the GPU computes on one piece of the data while the next piece is still arriving, and sends back finished pieces while it works on the rest. The tool for this is the CUDA stream. The lesson ends with a summary of all of Lecture 8.
 
 ## Why wait for all the data?
 
-Look at vector addition again. Each element of `C` depends only on the same element of `A` and `B`. Yet the program copies **all** of `A` and `B`, then computes **all** of `C`, then copies **all** of `C` back. While the copy runs, the GPU's compute units sit idle. While the kernel runs, the copy hardware sits idle.
+Look at vector addition again, `C[i] = A[i] + B[i]`. Each element of `C` depends only on the same element of `A` and `B`. Yet the program copies **all** of `A` and `B`, then computes **all** of `C`, then copies **all** of `C` back. While the copy runs, the GPU's cores sit idle. While the kernel runs, the hardware that does the copies sits idle.
 
 Better: cut the arrays into pieces. As soon as the first piece has arrived, compute on it, while the second piece is being copied in. As soon as the first piece is computed, copy it out, while the second is computed and the third arrives.
 
@@ -101,10 +29,12 @@ Until now, every launch and copy went into the **default stream**, which is why 
 cudaStream_t stream;
 cudaStreamCreate(&stream);
 
-cudaMemcpyAsync(d_A, h_A, bytes, cudaMemcpyHostToDevice, stream);
+cudaMemcpyAsync(d_A, h_A, bytes,
+                cudaMemcpyHostToDevice, stream);
 myKernel<<<blocks, threads, 0, stream>>>(d_A, N);
 
-cudaStreamSynchronize(stream);     /* wait for this stream only */
+/* wait for the work in this stream only */
+cudaStreamSynchronize(stream);
 cudaStreamDestroy(stream);
 ```
 
@@ -136,24 +66,39 @@ The default stream has one more catch. In its classic behavior, work in the defa
 
 ## Cutting the data into chunks
 
-With `S` streams, give each stream one chunk of the arrays. With `N = 16` elements and `S = 4` streams, each chunk has 4 elements: stream 0 takes elements 0 to 3, stream 1 takes 4 to 7, and so on. Stream `s` starts at element `offset = s * chunkSize`:
+With `S` streams, give each stream one chunk of the arrays. With `N = 16` elements and `S = 4` streams, each chunk has 4 elements: stream 0 takes elements 0 to 3, stream 1 takes 4 to 7, and so on. Stream `s` starts at element `s * chunkSize`.
+
+Here is vector addition with `S` streams, where `S` is a constant such as 4. `h_A`, `h_B`, and `h_C` are pinned, `d_A`, `d_B`, and `d_C` come from `cudaMalloc`, and `vectorAdd` is the kernel from the lesson on copying data:
 
 ```c
+cudaStream_t stream[S];
+for (int s = 0; s < S; s++)
+    cudaStreamCreate(&stream[s]);
+
 int chunkSize = (N + S - 1) / S;
 for (int s = 0; s < S; s++) {
     int off = s * chunkSize;
-    if (off >= N) break;
-    int n = N - off < chunkSize ? N - off : chunkSize;     /* the last chunk may be shorter */
+    if (off >= N)
+        break;
+    /* the last chunk may be shorter */
+    int n = N - off < chunkSize ? N - off : chunkSize;
     size_t b = (size_t)n * sizeof(float);
+    int blocks = (n + threads - 1) / threads;
 
-    cudaMemcpyAsync(d_A + off, h_A + off, b, cudaMemcpyHostToDevice, stream[s]);
-    cudaMemcpyAsync(d_B + off, h_B + off, b, cudaMemcpyHostToDevice, stream[s]);
-    compute<<<(n + threads - 1) / threads, threads, 0, stream[s]>>>(
+    cudaMemcpyAsync(d_A + off, h_A + off, b,
+                    cudaMemcpyHostToDevice, stream[s]);
+    cudaMemcpyAsync(d_B + off, h_B + off, b,
+                    cudaMemcpyHostToDevice, stream[s]);
+    vectorAdd<<<blocks, threads, 0, stream[s]>>>(
         d_A + off, d_B + off, d_C + off, n);
-    cudaMemcpyAsync(h_C + off, d_C + off, b, cudaMemcpyDeviceToHost, stream[s]);
+    cudaMemcpyAsync(h_C + off, d_C + off, b,
+                    cudaMemcpyDeviceToHost, stream[s]);
 }
-for (int s = 0; s < S; s++)
+
+for (int s = 0; s < S; s++) {
     cudaStreamSynchronize(stream[s]);
+    cudaStreamDestroy(stream[s]);
+}
 ```
 
 1. `off` counts **elements**, and adding it to a `float *` moves that many floats (pointer arithmetic from Lecture 2).
@@ -162,7 +107,7 @@ for (int s = 0; s < S; s++)
 4. Inside each stream the order is copy in, compute, copy out. Different streams may overlap.
 
 :::check id=chk-chunk-offset
-`N = 1000`, `S = 3` streams, and `chunkSize = (N + S - 1) / S`. Which elements does stream 2 handle?
+`N = 1000` elements are split among `S = 3` streams with `chunkSize = (N + S - 1) / S`. Stream `s` starts at element `s * chunkSize`, and the last chunk stops at the end of the array. Which elements does stream 2 handle?
 
 - [ ] 666 to 999
 - [x] 668 to 999
@@ -173,12 +118,14 @@ for (int s = 0; s < S; s++)
 
 ## How much overlap can give
 
-A GPU typically has separate hardware for copying in, for computing, and for copying out, so the three can work at once on different chunks. Suppose each of the three steps takes the same time `t` for one chunk, and there are `S` chunks.
+Many GPUs have separate hardware for copying in, for computing, and for copying out, so the three can work at once on different chunks. (Some have only one copy engine, and then copies in and out take turns.) Suppose each of the three steps takes the same time `t` for one chunk, and there are `S` chunks.
 
-- **One after another:** every chunk takes 3 steps, so $T_{\text{seq}} = 3St$.
-- **Overlapped, like an assembly line:** after the first chunk fills the line, one chunk finishes every `t`, so $T_{\text{pipe}} = (S + 2)t$.
+![Two timelines. The top one, one after another, shows copy in, compute, and copy out for four chunks in a single row: twelve equal steps. The bottom one, overlapped, shows three rows: copy in, compute, and copy out. Chunk 0's compute runs while chunk 1 is copied in, and so on, so all four chunks finish after six steps.](../assets/figures/stream-pipeline.svg)
 
-With `S = 4`: 12t against 6t, a speedup of **2**. This is the best case: equal steps, real copy-and-compute hardware, and no extra costs. Real gains are smaller.
+- **One after another:** every chunk takes 3 steps, so the total is `3 × S × t`.
+- **Overlapped, like an assembly line:** after the first chunk fills the line, one chunk finishes every `t`, so the total is `(S + 2) × t`. The `+ 2` is the time the first chunk needs to get through the first two steps.
+
+With `S = 4`: 12t against 6t, a speedup of **2**. The more chunks, the closer the speedup gets to 3. This is the best case: equal steps, real copy-and-compute hardware, and no extra costs. Real gains are smaller.
 
 :::check id=chk-pipeline-time
 A job is cut into 6 chunks, and copying in, computing, and copying out each take 10 ms per chunk. With ideal overlap, how long does the whole job take, compared with 180 ms without overlap?

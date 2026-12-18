@@ -5,7 +5,7 @@ sources:
   - "Lecture 8 - GPU and CUDA.pdf"
 ---
 
-The previous lessons cut down how much memory a kernel reads. Some waiting for memory is still unavoidable. This lesson shows how the GPU keeps working while threads wait, how to count how many warps it has available to switch between, and two other things that waste a warp's time.
+The previous lessons cut down how much memory a kernel reads. Some waiting for memory is still unavoidable. This lesson shows how the GPU keeps working while threads wait, how to count how many warps it keeps on hand to switch between, how to choose a block size, and two other things that decide how well a warp uses its time.
 
 ## Many warps, one SM
 
@@ -16,9 +16,11 @@ Recall that an SM runs several blocks at once and splits each block into warps o
 A read from global memory can take hundreds of cycles. If an SM had only one warp, it would sit idle for that whole time. With many warps, the scheduler simply runs another warp's instruction while the first one waits, then another, and comes back to the first when its data arrives.
 
 ```text
-one warp:     W0 issue ........ waiting for memory ........ W0 resumes
-four warps:   W0  W1  W2  W3  W0  W1  W2  W3 ...   (always someone ready)
+one warp:    W0 reads ... idle, waiting ... W0 goes on
+four warps:  W0 W1 W2 W3 W0 W1 W2 W3 ...
 ```
+
+In the second line, each warp starts its read and then waits, but by the time W3 has started, W0's data may be back.
 
 This is called **latency hiding**. **Latency** is the time you wait for something, such as a memory read. The GPU does not make the wait shorter. It fills the wait with other useful work. It is the same idea as the processor overlapping instructions in Lecture 4, but on a much larger scale.
 
@@ -61,15 +63,11 @@ Blocks only fit on an SM if there is room for all of their resources. Each SM ha
 - the number of registers, shared by all its threads,
 - the amount of shared memory, shared by all its blocks.
 
-The number of blocks that fit is the **smallest** of the limits. Whichever resource runs out first decides.
-
-$$
-\text{resident blocks} = \min(\text{block limit}, \text{thread limit}, \text{warp limit}, \text{register limit}, \text{shared-memory limit})
-$$
+For each limit, work out how many blocks would fit if that were the only limit. The number of blocks that really fit is the **smallest** of those numbers. Whichever resource runs out first decides.
 
 ## A worked example
 
-Take an SM that can hold 2048 threads (64 warps), 16 blocks, 65,536 registers, and 64 KiB of shared memory. A kernel uses 256 threads per block, 64 registers per thread, and 16 KiB of shared memory per block. A block of 256 threads is 256 / 32 = 8 warps.
+Take an example SM (real GPUs have different numbers) that can hold 2048 threads (64 warps), 16 blocks, 65,536 registers, and 64 KiB of shared memory. A kernel uses 256 threads per block, 64 registers per thread, and 16 KiB of shared memory per block. A block of 256 threads is 256 / 32 = 8 warps.
 
 | Limit | Blocks that fit |
 | --- | --- |
@@ -82,7 +80,7 @@ Take an SM that can hold 2048 threads (64 warps), 16 blocks, 65,536 registers, a
 The smallest is 4 blocks. That is 4 × 8 = 32 resident warps, and 32 / 64 = **50% occupancy**. Registers and shared memory are the limits here: the SM still has free thread slots, but no free registers.
 
 :::check id=chk-occupancy-calc
-Same SM: 2048 threads, 64 warps, 16 blocks, 65,536 registers, 64 KiB of shared memory. A kernel uses 128 threads per block, 32 registers per thread, and no shared memory. What is its occupancy?
+An SM holds at most 2048 threads, 64 warps, and 16 blocks, and has 65,536 registers and 64 KiB of shared memory. A kernel uses 128 threads per block, 32 registers per thread, and no shared memory. What is its occupancy?
 
 - [ ] 25%
 - [ ] 50%
@@ -100,6 +98,19 @@ Giving each thread or block more resources can make each one faster, but fewer f
 
 There is no single right answer. That is why you measure.
 
+## Choosing a block size
+
+With the SM and kernel of the worked example (64 registers per thread, 16 KiB of shared memory per block):
+
+| Threads per block | Resident warps | Occupancy |
+| --- | --- | --- |
+| 128 | 16 | 25% |
+| 256 | 32 | 50% |
+| 512 | 32 | 50% |
+| 1024 | 32 | 50% |
+
+Blocks of 128 threads are limited by shared memory: only 4 blocks fit, so 16 warps. From 256 threads on, the registers limit the SM to 1024 threads, so 32 warps. A good start is 128 or 256 threads, always a multiple of 32. Then try others and measure.
+
 ## Two kinds of parallelism
 
 A warp can also hide its own latency, if its instructions do not all depend on each other. Compare:
@@ -110,7 +121,8 @@ float a = A[i];
 float b = a * 2.0f;
 float c = b + 1.0f;
 
-/* two chains: the two loads can be in flight at the same time */
+/* two chains: the second load can start
+   before the first one has finished */
 float a = A[i];
 float b = B[i];
 float x = a * 2.0f;
@@ -130,7 +142,7 @@ else
     A[i] = A[i] + 1;
 ```
 
-In every warp, the even threads want one branch and the odd threads want the other. The warp runs the first branch with only the even threads switched on, then the second branch with only the odd threads switched on. Each branch uses half of the warp's 32 lanes, so the warp takes the time of both branches. This is **warp divergence**.
+In every warp, the even threads want one branch and the odd threads want the other. The warp runs the first branch with only the even threads switched on, then the second branch with only the odd threads switched on. Each branch keeps only half of the warp's 32 thread slots busy, so the warp takes the time of both branches. This is **warp divergence**.
 
 Compare `if (threadIdx.x < 128)` in a block of 256 threads. Threads 0 to 127 are exactly warps 0 to 3, and threads 128 to 255 are warps 4 to 7. Every warp agrees, so no warp diverges. Both conditions split the threads in half, but only the first one splits inside the warps.
 
@@ -152,19 +164,6 @@ A block has 256 threads. Which condition causes warp divergence?
 With `threadIdx.x % 4 == 0`, every warp has some threads that take the branch and some that do not. `threadIdx.x < 64` splits on a warp boundary, since 64 is a multiple of 32, and `blockIdx.x` is the same for every thread of a block.
 :::
 
-## Choosing a block size
-
-With the SM and kernel of the worked example (64 registers per thread, 16 KiB of shared memory per block):
-
-| Threads per block | Resident warps | Occupancy |
-| --- | --- | --- |
-| 128 | 16 | 25% |
-| 256 | 32 | 50% |
-| 512 | 32 | 50% |
-| 1024 | 32 | 50% |
-
-Blocks of 128 threads are limited by shared memory: only 4 blocks fit, so 16 warps. From 256 threads on, the registers limit the SM to 1024 threads, so 32 warps. A good start is 128 or 256 threads, always a multiple of 32. Then try others and measure.
-
 ## Occupancy is not the goal
 
 Higher occupancy helps only until there are enough warps to hide the waiting. After that, more warps do not help, and a kernel that uses more registers or shared memory per thread can be faster at lower occupancy. The goal is the **shortest time**, not the highest occupancy.
@@ -180,4 +179,4 @@ NVIDIA's tools, such as Nsight Compute and Nsight Systems, show where a kernel s
 
 ## What comes next
 
-This lesson and the two before it were about the time inside the GPU. The last lesson goes back to the copies between the host and the device, and shows how to make them faster and how to run them at the same time as the kernels.
+This lesson and the three before it were about the time inside the GPU. The last two lessons go back to the copies between the host and the device: first how to make each copy faster, then how to run copies at the same time as the kernels.

@@ -16,6 +16,8 @@ On most computers the graphics card is a separate board with its own memory chip
 
 A kernel cannot read host memory directly, and host code cannot read device memory directly. Data must be **copied** from one to the other. A common naming habit helps you keep track: names that start with `h_` hold host addresses, and names that start with `d_` hold device addresses.
 
+![Two boxes side by side. On the left, the host: the CPU with host memory holding the array h_A, allocated with malloc. On the right, the device: the GPU with device global memory holding d_A, allocated with cudaMalloc. An arrow labeled H2D, host to device, goes from h_A to d_A, and an arrow labeled D2H, device to host, goes back.](../assets/figures/host-device-memory.svg)
+
 ## Getting and freeing device memory
 
 The device versions of `malloc` and `free` look almost the same:
@@ -23,9 +25,12 @@ The device versions of `malloc` and `free` look almost the same:
 ```c
 size_t bytes = N * sizeof(float);
 
-float *h_A = (float *)malloc(bytes);   /* N floats in host memory */
+/* N floats in host memory */
+float *h_A = (float *)malloc(bytes);
+
+/* N floats in device memory */
 float *d_A;
-cudaMalloc(&d_A, bytes);                /* N floats in device memory */
+cudaMalloc(&d_A, bytes);
 
 /* ... use them ... */
 
@@ -61,8 +66,11 @@ cudaMemcpy(destination, source, bytes, direction);
 The order is the same as the C function `memcpy`: **where to, where from, how many bytes**. The last argument says which way the data goes:
 
 ```c
-cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);   /* host → device, "H2D" */
-cudaMemcpy(h_A, d_A, bytes, cudaMemcpyDeviceToHost);   /* device → host, "D2H" */
+/* host → device, called "H2D" */
+cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);
+
+/* device → host, called "D2H" */
+cudaMemcpy(h_A, d_A, bytes, cudaMemcpyDeviceToHost);
 ```
 
 There are also `cudaMemcpyDeviceToDevice` and `cudaMemcpyHostToHost`, for copies inside one memory.
@@ -80,19 +88,26 @@ int main(void) {
     int N = 1000000;
     size_t bytes = N * sizeof(float);
 
-    float *h_Y = (float *)malloc(bytes);     /* 1. host memory */
-    float *d_Y;
-    cudaMalloc(&d_Y, bytes);                  /* 2. device memory */
+    /* 1. host memory */
+    float *h_Y = (float *)malloc(bytes);
 
+    /* 2. device memory */
+    float *d_Y;
+    cudaMalloc(&d_Y, bytes);
+
+    /* 3. start the kernel */
     int threads = 256;
     int blocks = (N + threads - 1) / threads;
-    calculate<<<blocks, threads>>>(d_Y, N);   /* 3. start the kernel */
+    calculate<<<blocks, threads>>>(d_Y, N);
 
-    cudaMemcpy(h_Y, d_Y, bytes,               /* 4. copy the results back */
-               cudaMemcpyDeviceToHost);
-    printf("%f\n", h_Y[0]);                   /* 5. use them */
+    /* 4. copy the results back */
+    cudaMemcpy(h_Y, d_Y, bytes, cudaMemcpyDeviceToHost);
 
-    cudaFree(d_Y);                            /* 6. free both */
+    /* 5. use them */
+    printf("%f\n", h_Y[0]);
+
+    /* 6. free both */
+    cudaFree(d_Y);
     free(h_Y);
     return 0;
 }
@@ -105,18 +120,18 @@ There is no copy from host to device here, because each thread computes its own 
 The previous lesson said a launch returns before the kernel finishes. So is `h_Y[0]` ready when `printf` runs? Yes, for two reasons.
 
 1. Work that the host sends to the GPU goes into a queue called a **stream**, and work in one stream runs **in order**. The kernel and the copy both go into the same default stream, so the copy only starts after the kernel has finished.
-2. `cudaMemcpy` does not return until its copy is done.
+2. A device-to-host `cudaMemcpy` does not return until the data is in host memory.
 
 So when `cudaMemcpy` returns, the kernel has finished and the results are in `h_Y`. The last lesson of Lecture 8 comes back to streams.
 
 :::check id=chk-sync-needed
 The host starts a kernel that writes `d_C`, then calls `cudaMemcpy(h_C, d_C, bytes, cudaMemcpyDeviceToHost)`, then prints `h_C[0]`. Is a `cudaDeviceSynchronize()` needed between the launch and the copy for the printed value to be right?
 
-- [x] No: the copy waits in the same queue until the kernel ends, and returns only when the data has arrived
+- [x] No: the copy waits in the same queue until the kernel ends, and returns only once the data is in host memory
 - [ ] Yes: without it the copy may run while the kernel is still writing
 - [ ] Yes: `cudaMemcpy` returns before the copy is done
 
-The kernel and the copy go into the same default stream, which runs its work in order, and `cudaMemcpy` returns only after the copy has finished. A sync is needed only when the host wants to wait without copying, for example before reading a clock.
+The kernel and the copy go into the same default stream, which runs its work in order, and a device-to-host `cudaMemcpy` returns only after the data has arrived. A sync is needed only when the host wants to wait without copying, for example before reading a clock.
 :::
 
 ## The usual pattern: vector addition
@@ -124,7 +139,8 @@ The kernel and the copy go into the same default stream, which runs its work in 
 Most simple CUDA programs follow the same five steps. Here they are for adding two arrays, `C[i] = A[i] + B[i]`:
 
 ```c
-__global__ void vectorAdd(const float *A, const float *B, float *C, int N) {
+__global__ void vectorAdd(const float *A, const float *B,
+                          float *C, int N) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < N)
         C[i] = A[i] + B[i];
@@ -132,11 +148,19 @@ __global__ void vectorAdd(const float *A, const float *B, float *C, int N) {
 ```
 
 ```c
-/* allocate h_A, h_B, h_C with malloc and d_A, d_B, d_C with cudaMalloc */
-cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);   /* inputs in */
+/* allocate h_A, h_B, h_C with malloc,
+   and d_A, d_B, d_C with cudaMalloc */
+
+/* inputs in */
+cudaMemcpy(d_A, h_A, bytes, cudaMemcpyHostToDevice);
 cudaMemcpy(d_B, h_B, bytes, cudaMemcpyHostToDevice);
-vectorAdd<<<blocks, threads>>>(d_A, d_B, d_C, N);      /* compute */
-cudaMemcpy(h_C, d_C, bytes, cudaMemcpyDeviceToHost);   /* result out */
+
+/* compute */
+vectorAdd<<<blocks, threads>>>(d_A, d_B, d_C, N);
+
+/* result out */
+cudaMemcpy(h_C, d_C, bytes, cudaMemcpyDeviceToHost);
+
 /* free all six */
 ```
 

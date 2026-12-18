@@ -27,16 +27,19 @@ Recall that a kernel launch returns right away. So this measurement is wrong:
 ```c
 start = now();
 vectorAdd<<<blocks, threads>>>(d_A, d_B, d_C, N);
-stop = now();                 /* the kernel may not even have started */
+/* the kernel may not even have started yet */
+stop = now();
 ```
 
-It measures how long it takes to **send** the kernel, not how long the kernel **runs**. The fix is to wait for the GPU before you read the clock each time:
+Here `now()` stands for any function that reads the clock, such as `omp_get_wtime()` from Lecture 7. This code measures how long it takes to **send** the kernel, not how long the kernel **runs**. The fix is to wait for the GPU before you read the clock each time:
 
 ```c
-cudaDeviceSynchronize();      /* earlier GPU work must not leak into the timing */
+/* earlier GPU work must not leak into the timing */
+cudaDeviceSynchronize();
 start = now();
 vectorAdd<<<blocks, threads>>>(d_A, d_B, d_C, N);
-cudaDeviceSynchronize();      /* wait until the kernel has really finished */
+/* wait until the kernel has really finished */
+cudaDeviceSynchronize();
 stop = now();
 ```
 
@@ -62,12 +65,16 @@ float ms;
 cudaEventCreate(&start);
 cudaEventCreate(&stop);
 
-cudaEventRecord(start);                    /* marker before the kernel */
+/* a marker before the kernel and one right after it */
+cudaEventRecord(start);
 vectorAdd<<<blocks, threads>>>(d_A, d_B, d_C, N);
-cudaEventRecord(stop);                     /* marker right after it */
-cudaEventSynchronize(stop);                /* the host waits for the second marker */
+cudaEventRecord(stop);
 
-cudaEventElapsedTime(&ms, start, stop);    /* time between the markers, in ms */
+/* the host waits until the GPU reaches the second marker */
+cudaEventSynchronize(stop);
+
+/* the time between the two markers, in milliseconds */
+cudaEventElapsedTime(&ms, start, stop);
 cudaEventDestroy(start);
 cudaEventDestroy(stop);
 ```
@@ -100,7 +107,7 @@ The kernel speedup is 62 / 1.56, about **40 times**. The end-to-end speedup is 6
 
 Count the bytes. Each element needs 4 bytes of `A`, 4 bytes of `B`, and 4 bytes of `C`. For 25.6 million elements that is about 102 MB per array, and about 307 MB copied in total. All of that, for **one addition per element**.
 
-The copies took about 99% of the end-to-end time, and the kernel about 1%. The GPU spent almost all its time waiting for data, and very little computing.
+The copies and the other costs outside the kernel took about 99% of the end-to-end time, and the kernel about 1%. The GPU spent almost all its time waiting for data, and very little computing.
 
 The useful measure is the **arithmetic intensity**: how much computing you do for each byte you move.
 
@@ -125,14 +132,14 @@ The second experiment kept the same arrays and the same copies, but did more mat
 | GPU end to end | 147.5 ms | 147 ms |
 | End-to-end speedup | 0.42 (slower) | 1.7 (faster) |
 
-The CPU got 4 times slower, because it does all that math one element at a time. The GPU kernel barely changed, because thousands of threads share the extra math. The copies cost the same as before. With more work per byte, the GPU now wins.
+The CPU got 4 times slower, because it does all that math one element at a time. The GPU kernel barely changed: it spends most of its time waiting for memory, and the extra math fits into that waiting. The copies cost the same as before. With more work per byte, the GPU now wins.
 
 :::check id=chk-intensity
 A job copies 400 MB to the GPU and back, and does one addition per element. Which change is most likely to make the GPU version beat the CPU?
 
 - [ ] A faster kernel, since the kernel is the GPU's part of the work
 - [x] Doing much more calculation on the same data before copying it back, so the copy cost is shared by more work
-- [ ] Splitting the copy into two copies of 200 MB
+- [ ] Splitting the copy into two copies of 200 MB, one after the other
 
 With one addition per element, almost all of the time is copying, so a faster kernel changes little. Doing more work per byte moved, or moving fewer bytes, is what changes the total.
 :::
@@ -149,6 +156,8 @@ Three ways to make the copies matter less:
 wasteful:  host → K1 → host → K2 → host → K3 → host
 better:    host → K1 → K2 → K3 → host
 ```
+
+Here K1, K2, and K3 are three kernels that run one after another.
 
 Look at the whole job, not just the kernel.
 

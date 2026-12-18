@@ -33,7 +33,8 @@ function ReviewIntro({ title, review, covered, summary }: { title: string; revie
             <li key={lecture.id}>
               <Link href={`/#${lecture.id}`}>
                 <span>{String(lecture.number).padStart(2, "0")}</span>
-                <Mixed text={lecture.title} />
+                {/* One flex item, so punctuation after a <bdi> is not spaced apart. */}
+                <span><Mixed text={lecture.title} /></span>
               </Link>
             </li>
           ))}
@@ -59,7 +60,8 @@ function SessionIntro({ title, lecture, summary }: { title: string; lecture?: Le
               <li key={lesson.id}>
                 <Link href={`/topics/${lesson.id}`}>
                   <span>{String(lesson.lessonNumber).padStart(2, "0")}</span>
-                  <Mixed text={lesson.title} />
+                  {/* One flex item, so punctuation after a <bdi> is not spaced apart. */}
+                  <span><Mixed text={lesson.title} /></span>
                 </Link>
               </li>
             ))}

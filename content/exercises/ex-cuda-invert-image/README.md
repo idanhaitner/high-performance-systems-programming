@@ -4,7 +4,14 @@ title: Invert an image, one pixel per thread
 
 A GPU runs one copy of a kernel for every thread. Each copy works out its own pixel from its block number and thread number, in two directions: `x` for the column and `y` for the row. Here a plain C loop plays the GPU: it calls your function once for every thread of every block, in no particular order.
 
-Write `invert_thread(bx, by, bdx, bdy, tx, ty, img, width, height)`. It is the work of one thread. `bx` and `by` are the block's column and row in the grid, `bdx` and `bdy` are the block's width and height in threads, and `tx` and `ty` are the thread's column and row inside its block. `img` holds `width * height` gray values from 0 to 255, stored row by row. Compute the thread's column `x` and row `y`, and if that pixel is inside the image, replace its value `v` with `255 - v`. The grid is rounded up, so some threads fall outside the image and must do nothing.
+Write `invert_thread(bx, by, bdx, bdy, tx, ty, img, width, height)`. It is the work of one thread. Its arguments are:
+
+- `bx` and `by`: the block's column and row in the grid.
+- `bdx` and `bdy`: the block's width and height, in threads.
+- `tx` and `ty`: the thread's column and row inside its block.
+- `img`: `width * height` gray values from 0 to 255, stored row by row.
+
+Compute the thread's column `x` and row `y` in the whole image. If that pixel is inside the image, replace its value `v` with `255 - v`. The grid is rounded up, so some threads fall outside the image and must do nothing.
 
 You are done when Submit shows all three cases passing.
 
