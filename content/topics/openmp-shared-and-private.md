@@ -103,6 +103,8 @@ printf("%d\n", x);
 
 Each thread's copy starts at 10, so each one prints `15`. The original is never changed, so the last line prints `10`.
 
+`lastprivate` needs a loop that is split among the threads. The line `#pragma omp parallel for` does that: it starts a team and gives each thread some of the loop's iterations instead of all of them. The next lesson covers it in full.
+
 ```c
 int x = -1;
 #pragma omp parallel for lastprivate(x)
@@ -115,7 +117,7 @@ printf("%d\n", x);
 The loop's iterations are spread over the threads. The last iteration in loop order is `i = 3`, which sets its copy to 30. `lastprivate` copies that value out, so the program prints `30`, no matter which thread ran `i = 3` or when it finished.
 
 :::problem id=prac-scope-quiz title="Guess before you run" source="ps8.pdf" kind=exercise solution_origin=derived
-Four threads run this loop. Each thread is given iterations one at a time, in turn:
+Four threads run this loop. The clause `schedule(static, 1)` gives each thread one iteration at a time, in turn, so thread 0 runs `i = 0`, thread 1 runs `i = 1`, and so on:
 
 ```c
 int base = 10, last = -1, out[4];

@@ -58,6 +58,8 @@ changelog:
   - date: 2026-12-15
     note: Removed the labs from every lecture's practice. Each practice now has only its questions and coding exercises, all done in the page.
   - date: 2026-12-18
+    note: Reviewed Lecture 7 for clarity. The pipelined bubble sort now first keeps one counter per element, so each of its four problems follows from the code before it. Lecture 7 also explains a loop clause before its first use, lists each reduction operator on its own row, and names the graph type in the tasks lesson.
+  - date: 2026-12-18
     note: Added Lecture 8, GPUs and CUDA, as eleven lessons on what a graphics card is good at, how its threads are grouped and find their data, writing and starting a kernel, copying data to the card and back, timing GPU work and why a fast kernel can still lose, the card's memories and coalesced reads, shared memory with barriers and bank conflicts, tiled matrix multiplication, occupancy and warp divergence, pinned memory, and CUDA streams. Its practice has 13 questions and four coding exercises in plain C that play the role of the GPU.
 lectures:
   - id: lecture-1
@@ -366,7 +368,7 @@ sources:
     note: "Tutorial 6: an exam-style review of Lectures 1 to 5. Pointer arithmetic and the one-past-the-end pointer, growing an array safely with realloc, a generic reverse that confused element numbers with byte offsets, row-by-row against column-by-column reading with a 4-line and a 2-line cache, pointer aliasing and restrict, which output orders pthread_join allows, a data race on a shared sum, freeing and dangling pointers, a shallow structure copy, a callback with a context pointer, reordering structure fields to cut padding, a benchmark the compiler can remove, and speedup on a small and a large input."
     problems:
       - prac-reverse-bytes
-  - path: "ps7.html"
+  - path: "ps7.pdf"
     type: exercise
     status: incorporated
     note: "Tutorial 7: one two-phase analytics program over 8,000,000 sensor readings, taken through six versions. An array of padded structures, profiling to find the hot loops, a structure of arrays, restrict, four running sums and a branch-free first phase, a data race found with ThreadSanitizer, a mutex and shared atomics that are slower than one thread because of true sharing, per-thread counters that suffer false sharing, and a final version with local sums, 64-byte aligned slots, two barriers, and dynamic chunks, with measured times for every version."
