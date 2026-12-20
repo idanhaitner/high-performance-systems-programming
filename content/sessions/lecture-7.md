@@ -24,16 +24,6 @@ A program runs `#pragma omp parallel num_threads(5)` on a block that prints `sta
 Every one of the 5 threads prints `start` and `end`, which is 10 lines. Only one thread runs the statement under `single`, so `once` adds 1 line.
 :::
 
-:::check id=q-omp-barrier-order lesson=openmp-parallel-regions
-In a team of 3 threads, each thread prints `A` and its ID, then reaches `#pragma omp barrier`, then prints `B` and its ID. Which output is impossible?
-
-- [ ] A0 A2 A1 B1 B0 B2
-- [x] A1 A0 B0 A2 B1 B2
-- [ ] A2 A1 A0 B2 B0 B1
-
-No thread passes the barrier until all three have printed their `A` line. In the impossible output, thread 0 prints `B0` before thread 2 has printed `A2`.
-:::
-
 :::check id=q-omp-firstprivate-out lesson=openmp-shared-and-private
 An `int limit = 7;` is followed by `#pragma omp parallel num_threads(3) firstprivate(limit)` on a block that runs `limit = limit * 2;`. What is `limit` after the region, and what did each thread's copy hold at the end of the region?
 
@@ -80,16 +70,6 @@ A loop of 10 iterations, numbered 0 to 9, runs with `schedule(static, 3)` on 2 t
 Chunks of 3 are dealt in turn: thread 0 gets 0 to 2, thread 1 gets 3 to 5, thread 0 gets 6 to 8, and the last chunk, which holds only 9, goes to thread 1.
 :::
 
-:::check id=q-omp-dynamic-when lesson=openmp-scheduling
-Each iteration of a loop opens a different file and counts the lines in it. The files range from a few bytes to many megabytes. Which schedule is the better first choice?
-
-- [ ] The default, because it costs nothing to run
-- [x] `schedule(dynamic, chunk)`, because the cost of each iteration is uneven and not known in advance
-- [ ] `schedule(static, 1)`, because it always balances perfectly
-
-With uneven, unpredictable costs, any fixed deal can give one thread several huge files. With `dynamic`, a thread that finishes a small file takes the next one, so the threads stay busy.
-:::
-
 :::exercise ref=ex-omp-count-primes lesson=openmp-scheduling
 :::
 
@@ -101,26 +81,6 @@ Inside a parallel loop, threads must update two shared counters together: `pairs
 - [ ] Nothing, because each update alone is a single statement
 
 Each `atomic` protects one update on its own, so another thread could run between the two. A `critical` block lets one thread at a time run both statements together.
-:::
-
-:::check id=q-omp-test-lock lesson=openmp-synchronization
-A thread wants to work on item `u` only if no other thread is already working on it, and otherwise skip it at once. Which call fits?
-
-- [ ] `omp_set_lock(&locks[u])`, because it waits until the item is free
-- [x] `omp_test_lock(&locks[u])`, because it returns at once and says whether the lock was taken
-- [ ] `omp_unset_lock(&locks[u])`, because it frees the item for this thread
-
-`omp_set_lock` would wait for the other thread, which is wasted time when the item is already handled. `omp_test_lock` tries without waiting, so a failed attempt tells the thread to move on.
-:::
-
-:::check id=q-omp-capture-ticket lesson=openmp-synchronization
-Three threads share `int next = 5;`. Each runs `#pragma omp atomic capture` on `{ mine = next; next += 2; }`, where `mine` is its own private `int`. Which set of values can the three copies of `mine` hold when they are done?
-
-- [ ] 5, 5, and 5, because the three threads may read `next` at the same moment
-- [x] 5, 7, and 9, in some order across the threads
-- [ ] 7, 9, and 11, because each thread adds 2 before it reads
-
-Reading `next` and adding 2 happen in one atomic step, so the threads go one after another. The first reads 5 and leaves 7, the second reads 7 and leaves 9, the third reads 9. Which thread gets which value changes from run to run.
 :::
 
 :::exercise ref=ex-omp-keep-large lesson=openmp-synchronization
@@ -157,14 +117,4 @@ A task may run long after it was created. `firstprivate(p)` copies the value of 
 :::
 
 :::exercise ref=ex-omp-word-lengths lesson=openmp-tasks
-:::
-
-:::check id=q-omp-spin-forever lesson=pipelined-bubble-sort
-One thread spins with `while (flag == 0) ;` on a plain shared `int flag`, waiting for another thread to set it to 1. Which change makes sure it sees the new value?
-
-- [ ] Add `#pragma omp barrier` inside the loop
-- [x] Read `flag` with `#pragma omp atomic read` into a local variable on every round, and set it with `#pragma omp atomic write`
-- [ ] Put the loop in a `#pragma omp single` block
-
-A plain read in an empty loop may be done once and kept in a register, because a value another thread changes at the same time is a data race. An atomic read must go to memory on every round. A barrier inside the loop would make the waiting thread wait for the whole team, which never comes.
 :::
