@@ -20,6 +20,23 @@ describe("findFunctions", () => {
     expect(top("snprintf", 1)).toEqual(["sprintf / snprintf"]);
   });
 
+  it("finds threads, OpenMP, and CUDA syntax from what it does", () => {
+    expect(top("split a loop across threads", 2)).toEqual(expect.arrayContaining(["#pragma omp parallel for"]));
+    expect(top("add up in parallel", 2)).toContain("reduction");
+    expect(top("which thread am I", 3)).toContain("omp_get_thread_num");
+    expect(top("time my code", 3)).toContain("omp_get_wtime");
+    expect(top("copy to the GPU", 1)).toEqual(["cudaMemcpy"]);
+    expect(top("start a kernel", 2)).toContain("kernel<<<blocks, threads>>>");
+    expect(top("wait for all threads", 3)).toEqual(expect.arrayContaining(["#pragma omp barrier"]));
+    expect(top("start a thread", 2)).toContain("pthread_create");
+    expect(top("uneven loop", 2)).toContain("schedule");
+  });
+
+  it("finds threads, OpenMP, and CUDA syntax by name", () => {
+    for (const name of ["pthread_join", "omp_test_lock", "nowait", "firstprivate", "cudaMalloc", "__syncthreads", "atomic_fetch_add", "collapse"])
+      expect(top(name, 1)).toEqual([name]);
+  });
+
   it("returns nothing for filler or nonsense", () => {
     expect(findFunctions("how do I")).toEqual([]);
     expect(findFunctions("zebra")).toEqual([]);
@@ -33,5 +50,10 @@ describe("findFunctions", () => {
     for (const entry of C_REFERENCE) {
       expect(entry.header && entry.signature && entry.example && entry.does).toBeTruthy();
     }
+  });
+
+  it("gives every entry its own name", () => {
+    const names = C_REFERENCE.map((entry) => entry.name);
+    expect(new Set(names).size).toBe(names.length);
   });
 });
