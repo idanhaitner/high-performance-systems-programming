@@ -102,3 +102,30 @@ export function clearCode(courseId: string, exerciseId: string) {
   }
 }
 
+
+// What the student chose in a question, so it is still there when they come back.
+export type CheckAnswer = { picked: number | null; many: number[]; values: string[]; graded: boolean };
+
+const ints = (value: unknown): number[] =>
+  Array.isArray(value) ? value.filter((item): item is number => Number.isInteger(item) && item >= 0) : [];
+
+export function readAnswer(courseId: string, checkId: string): CheckAnswer | null {
+  const raw = get(`${storageKey(courseId)}:check:${checkId}`);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<CheckAnswer> | null;
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      picked: Number.isInteger(parsed.picked) && (parsed.picked as number) >= 0 ? (parsed.picked as number) : null,
+      many: ints(parsed.many),
+      values: Array.isArray(parsed.values) ? parsed.values.map((item) => (typeof item === "string" ? item : "")) : [],
+      graded: parsed.graded === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeAnswer(courseId: string, checkId: string, answer: CheckAnswer) {
+  set(`${storageKey(courseId)}:check:${checkId}`, JSON.stringify(answer));
+}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Inline } from "@/lib/inline";
+import { readAnswer, writeAnswer } from "@/lib/session-store";
 import type { Block } from "@/lib/types";
 import { CheckFrameContext } from "./session/check-frame";
 
@@ -46,8 +47,9 @@ function Mark({ right }: { right: boolean }) {
   );
 }
 
-export function reportCheck(id: string, correct: boolean) {
-  window.dispatchEvent(new CustomEvent("study-check", { detail: { id, correct } }));
+// restored: the answer was brought back from storage, not just checked, so nothing should celebrate it.
+export function reportCheck(id: string, correct: boolean, restored = false) {
+  window.dispatchEvent(new CustomEvent("study-check", { detail: { id, correct, restored } }));
 }
 
 function blanksIn(blocks: Block[]): Blank[] {
@@ -219,6 +221,7 @@ export function CheckCard({
   prompt,
   inText,
   textOnly = false,
+  courseId = "",
 }: {
   id: string;
   question: React.ReactNode;
@@ -227,6 +230,7 @@ export function CheckCard({
   prompt?: Block[];
   inText?: boolean;
   textOnly?: boolean;
+  courseId?: string;
 }) {
   const frame = useContext(CheckFrameContext);
   const blanks = prompt ? blanksIn(prompt) : [];
@@ -239,6 +243,26 @@ export function CheckCard({
     blanks.map((blank, index) => shuffle(blank.options, hash(`${id}:${index}:${blank.correct}`))),
   );
   const [graded, setGraded] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const restored = useRef(false);
+
+  // Read after mounting, so the page the server sent and the first render in the browser match.
+  useEffect(() => {
+    const saved = readAnswer(courseId, id);
+    if (saved) {
+      setPicked(saved.picked != null && saved.picked < choices.length ? saved.picked : null);
+      setPickedMany(saved.many.filter((index) => index < choices.length));
+      setValues(saved.values.slice(0, blanks.length));
+      setGraded(saved.graded);
+      restored.current = saved.graded;
+    }
+    setLoaded(true);
+    // Only on mount: later changes come from the student and are saved below.
+  }, [courseId, id]);
+
+  useEffect(() => {
+    if (loaded) writeAnswer(courseId, id, { picked, many: pickedMany, values, graded });
+  }, [loaded, courseId, id, picked, pickedMany, values, graded]);
 
   const manyCorrect =
     multi &&
@@ -252,7 +276,8 @@ export function CheckCard({
 
   useEffect(() => {
     if (!graded) return;
-    reportCheck(id, hasAnswer && correct);
+    reportCheck(id, hasAnswer && correct, restored.current);
+    restored.current = false;
   }, [graded, hasAnswer, correct, id]);
 
   function changeBlank(index: number, value: string) {

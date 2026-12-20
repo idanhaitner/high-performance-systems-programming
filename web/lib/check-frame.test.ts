@@ -12,6 +12,7 @@ let host: HTMLElement;
 let root: Root;
 
 beforeEach(() => {
+  localStorage.clear(); // answers are saved now, so each test starts from a fresh page
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
 });
@@ -93,5 +94,38 @@ describe("a check in a lesson", () => {
     expect(panes()).toHaveLength(0);
     expect(host.querySelector(".card.check .actions button")?.textContent).toBe("Check");
     expect(check().classList.contains("btn-primary")).toBe(false);
+  });
+});
+
+describe("a check remembers its answer", () => {
+  const show = () => act(() => root.render(createElement(CheckCard, {
+    id: "q1",
+    courseId: "c",
+    question: "What is 1 + 1?",
+    choices: [{ correct: true, text: "Two" }, { correct: false, text: "Three" }],
+    why: "One and one make two.",
+  })));
+
+  it("shows the chosen and checked answer again after leaving and coming back", () => {
+    show();
+    pick("Three");
+    act(() => check().click());
+    act(() => root.unmount());
+    root = createRoot(host);
+    show();
+    const three = [...host.querySelectorAll("label")].find((l) => l.textContent?.includes("Three"))!;
+    expect(three.querySelector("input")!.checked).toBe(true);
+    expect(three.className).toContain("is-wrong");
+    expect(host.querySelector(".check-result.is-no")).not.toBeNull();
+  });
+
+  it("does not celebrate an answer brought back from storage", () => {
+    localStorage.setItem("study:c:check:q1", JSON.stringify({ picked: 0, many: [], values: [], graded: true }));
+    const seen: unknown[] = [];
+    const listen = (event: Event) => seen.push((event as CustomEvent).detail);
+    window.addEventListener("study-check", listen);
+    show();
+    window.removeEventListener("study-check", listen);
+    expect(seen).toEqual([{ id: "q1", correct: true, restored: true }]);
   });
 });

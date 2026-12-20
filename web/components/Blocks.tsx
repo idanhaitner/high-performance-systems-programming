@@ -148,6 +148,7 @@ function Directive({ block, courseId }: { block: Extract<Block, { type: "directi
         choices={parts.choices}
         why={<Blocks blocks={parts.why} courseId={courseId} />}
         inText={attrs.place === "text"}
+        courseId={courseId}
         textOnly={(parts.mode === "blank" ? parts.prompt : parts.question).every((child) => child.type === "paragraph")}
       />
     );
