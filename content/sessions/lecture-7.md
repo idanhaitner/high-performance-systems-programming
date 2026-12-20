@@ -5,7 +5,7 @@ title: "Lecture 7 practice: OpenMP"
 ---
 
 :::learn title="How this practice works"
-This practice goes over the main ideas of the lecture with new examples: quick questions on parallel regions, shared and private variables, splitting loops, reductions, schedules, protecting shared data, waiting between steps, measuring what that protection costs, and tasks, and five coding exercises that run on real OpenMP threads.
+This practice goes over the main ideas of the lecture with new examples: quick questions on parallel regions, shared and private variables, splitting loops, reductions, schedules, protecting shared data, waiting between steps, measuring what that protection costs, and tasks, and four coding exercises that run on real OpenMP threads.
 
 In an exercise, the panel on the left says what the function must do, and you write it on the right. **Run** shows what your code prints, and **Submit** checks it against small tests. If you are stuck, open **Hints** one at a time, or use the **Reread** link to open the step's lesson.
 
@@ -70,9 +70,6 @@ A loop of 10 iterations, numbered 0 to 9, runs with `schedule(static, 3)` on 2 t
 Chunks of 3 are dealt in turn: thread 0 gets 0 to 2, thread 1 gets 3 to 5, thread 0 gets 6 to 8, and the last chunk, which holds only 9, goes to thread 1.
 :::
 
-:::exercise ref=ex-omp-count-primes lesson=openmp-scheduling
-:::
-
 :::check id=q-omp-atomic-or-critical lesson=openmp-synchronization
 Inside a parallel loop, threads must update two shared counters together: `pairs++` and `total += size`, and no thread may ever see one changed without the other. Which tool fits?
 
@@ -117,4 +114,14 @@ A task may run long after it was created. `firstprivate(p)` copies the value of 
 :::
 
 :::exercise ref=ex-omp-word-lengths lesson=openmp-tasks
+:::
+
+:::check id=q-omp-spin-forever lesson=pipelined-bubble-sort
+One thread spins with `while (flag == 0) ;` on a plain shared `int flag`, waiting for another thread to set it to 1. Which change makes sure it sees the new value?
+
+- [ ] Add `#pragma omp barrier` inside the loop
+- [x] Read `flag` with `#pragma omp atomic read` into a local variable on every round, and set it with `#pragma omp atomic write`
+- [ ] Put the loop in a `#pragma omp single` block
+
+A plain read in an empty loop may be done once and kept in a register, because a value another thread changes at the same time is a data race. An atomic read must go to memory on every round. A barrier inside the loop would make the waiting thread wait for the whole team, which never comes.
 :::
