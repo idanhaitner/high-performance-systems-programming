@@ -11,8 +11,8 @@ export function Celebrate() {
     if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
     const onCheck = (event: Event) => {
-      const { id, correct } = (event as CustomEvent<{ id: string; correct: boolean }>).detail;
-      if (!correct) return;
+      const { id, correct, restored } = (event as CustomEvent<{ id: string; correct: boolean; restored?: boolean }>).detail;
+      if (!correct || restored) return;
       const mark = document.getElementById(id)?.querySelector(".check-result.is-yes .choice-mark, .check-result.is-yes");
       if (!mark) return;
       const box = mark.getBoundingClientRect();
