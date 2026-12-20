@@ -61,6 +61,8 @@ changelog:
     note: Reviewed Lecture 7 for clarity. The pipelined bubble sort now first keeps one counter per element, so each of its four problems follows from the code before it. Lecture 7 also explains a loop clause before its first use, lists each reduction operator on its own row, and names the graph type in the tasks lesson.
   - date: 2026-12-18
     note: Added Lecture 8, GPUs and CUDA, as eleven lessons on what a graphics card is good at, how its threads are grouped and find their data, writing and starting a kernel, copying data to the card and back, timing GPU work and why a fast kernel can still lose, the card's memories and coalesced reads, shared memory with barriers and bank conflicts, tiled matrix multiplication, occupancy and warp divergence, pinned memory, and CUDA streams. Its practice has 13 questions and four coding exercises in plain C that play the role of the GPU.
+  - date: 2026-12-20
+    note: Brought the ninth practice session (Tutorial 9) into Lecture 7 as two new lessons. One shows the waits OpenMP adds at the end of a loop and how to skip them with nowait when nothing depends on them. The other counts values into bins seven ways, from critical sections to private copies, and compares measured times. The lesson on critical, atomic, and locks gained tickets with atomic capture, keeping the protected part small, one lock per bin, and taking two locks in the same order. The practice has three more questions and a fifth coding exercise.
 lectures:
   - id: lecture-1
     number: 1
@@ -152,9 +154,11 @@ lectures:
       compiler runs it on a team of threads. You learn which variables the
       threads share and which each thread gets a copy of, how to split a loop
       and add up its results safely, how to hand out uneven work so no thread
-      sits idle, how to let one thread at a time change shared data, and how to
-      run work that has no loop counter, such as walking a linked list.
-    topics: [openmp-parallel-regions, openmp-shared-and-private, openmp-parallel-loops, openmp-reduction, openmp-scheduling, openmp-synchronization, openmp-tasks, pipelined-bubble-sort]
+      sits idle, how to let one thread at a time change shared data, how to make
+      threads wait only where one step needs another's results, how to run work
+      that has no loop counter, such as walking a linked list, and how to measure
+      what each way of protecting shared data costs.
+    topics: [openmp-parallel-regions, openmp-shared-and-private, openmp-parallel-loops, openmp-reduction, openmp-scheduling, openmp-synchronization, openmp-barriers-and-nowait, openmp-tasks, pipelined-bubble-sort, openmp-histogram]
     session: sessions/lecture-7.md
   - id: lecture-8
     number: 8
@@ -385,6 +389,12 @@ sources:
     problems:
       - prac-scope-quiz
       - prac-one-pass-stats
+  - path: "ps9.pdf"
+    type: exercise
+    status: incorporated
+    note: "Tutorial 9: why counter++ needs synchronization, four kinds of dependence and the tool for each, unnamed critical sections that share one lock and named ones that do not, the lock life cycle, one lock against one lock per bin, deadlock from taking two locks in opposite orders, atomic update and keeping expensive work outside the protected part, atomic read, write, and capture for tickets, compare-and-swap, the implicit barrier at the end of a for loop, nowait on independent and dependent loops, and a four-bin histogram in seven versions (sequential, racy, critical, global lock, per-bin locks, atomic, private rows merged at the end, and a Pthreads mutex) with a fair benchmark and measured times on evenly spread and 95% one-bin input."
+    problems:
+      - prac-histogram-pick
   - path: "Lecture 8 - GPU and CUDA.pdf"
     type: lecture
     status: incorporated
@@ -775,16 +785,23 @@ topics:
   - id: openmp-synchronization
     file: topics/openmp-synchronization.md
     title: "One thread at a time: critical, atomic, and locks"
-    summary: "Three ways to let only one thread at a time change shared data, from the simplest to the most flexible, compared on a search through a graph, with rules for waiting as little as possible."
+    summary: "Three ways to let only one thread at a time change shared data, from the simplest to the most flexible: handing out numbers no two threads share, keeping the protected part small, one lock per item, the order to take two locks in, and a search through a graph, with rules for waiting as little as possible."
     exam_weight: taught
     prerequisites: [openmp-scheduling]
+    unlocks: [openmp-barriers-and-nowait]
+  - id: openmp-barriers-and-nowait
+    file: topics/openmp-barriers-and-nowait.md
+    title: "Waiting only when you must: barriers and nowait"
+    summary: "How to tell what in a parallel program really depends on what, the waits OpenMP adds for you at the end of a loop so the next step sees finished results, and how to skip such a wait safely when the next step does not need them."
+    exam_weight: taught
+    prerequisites: [openmp-synchronization]
     unlocks: [openmp-tasks]
   - id: openmp-tasks
     file: topics/openmp-tasks.md
     title: "Tasks: parallel work without a loop counter"
     summary: "How to run work in parallel when there is no loop to split, such as the nodes of a linked list, by packaging each piece of work for any free thread, and the mistake of letting that work see a pointer that has already moved on."
     exam_weight: taught
-    prerequisites: [openmp-synchronization]
+    prerequisites: [openmp-barriers-and-nowait]
     unlocks: [pipelined-bubble-sort]
   - id: pipelined-bubble-sort
     file: topics/pipelined-bubble-sort.md
@@ -792,13 +809,20 @@ topics:
     summary: "Making a simple sort run in parallel by letting each pass follow right behind the one before, the four bugs that appear on the way, and when to choose OpenMP or hand-written threads."
     exam_weight: taught
     prerequisites: [openmp-tasks]
+    unlocks: [openmp-histogram]
+  - id: openmp-histogram
+    file: topics/openmp-histogram.md
+    title: "One histogram, seven ways: what synchronization costs"
+    summary: "Counting values into a few groups with many threads, solved seven ways from a shared lock to a private copy for each thread, with measured times that show how much protecting every update costs and why the version that shares least is fastest."
+    exam_weight: taught
+    prerequisites: [pipelined-bubble-sort]
     unlocks: []
   - id: gpu-and-cuda
     file: topics/gpu-and-cuda.md
     title: "Why a graphics card: the GPU and CUDA"
     summary: "What a graphics card is good at compared with the main processor, and how one program splits its work between the two: the processor runs the program and hands big, repetitive jobs to the graphics card."
     exam_weight: taught
-    prerequisites: [pipelined-bubble-sort]
+    prerequisites: [openmp-histogram]
     unlocks: [cuda-thread-hierarchy]
   - id: cuda-thread-hierarchy
     file: topics/cuda-thread-hierarchy.md
@@ -1490,6 +1514,16 @@ glossary:
   - term: dynamic schedule
     topic: openmp-scheduling
     definition: "A way of splitting a loop where each thread takes the next free chunk whenever it finishes one. It balances uneven work but costs a little coordination per chunk."
+  - term: implicit barrier
+    topic: openmp-barriers-and-nowait
+    definition: "A wait OpenMP adds by itself, at the end of a parallel region, a for loop, or a single block, where every thread of the team waits until all of them arrive."
+  - term: nowait
+    topic: openmp-barriers-and-nowait
+    definition: "A word added to an OpenMP for loop or single block that removes the wait at its end, so a thread that finishes early goes straight on. It is only safe when the next step does not need the results."
+    code: true
+  - term: histogram
+    topic: openmp-histogram
+    definition: "A count of how many values fall into each of a few groups, called bins. With the values 0, 2, 2, 1, bin 2 holds 2."
   - term: over-synchronization
     topic: openmp-synchronization
     definition: "Making threads wait for each other when they do not need to, for example when two unrelated updates share one lock."

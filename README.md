@@ -106,8 +106,10 @@ Each review has 13 questions and 2 coding exercises.
 4. Adding up across threads: from a π program to reduction
 5. Schedules: which thread gets which iterations
 6. One thread at a time: `critical`, `atomic`, and locks
-7. Tasks: parallel work without a loop counter
-8. A pipelined bubble sort, and OpenMP or Pthreads
+7. Waiting only when you must: barriers and `nowait`
+8. Tasks: parallel work without a loop counter
+9. A pipelined bubble sort, and OpenMP or Pthreads
+10. One histogram, seven ways: what synchronization costs
 
 **Lecture 8 lessons**
 

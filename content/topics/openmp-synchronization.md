@@ -3,6 +3,7 @@ id: openmp-synchronization
 title: "One thread at a time: critical, atomic, and locks"
 sources:
   - "Lecture 7 - OpenMP.pdf"
+  - "ps9.pdf"
 ---
 
 The lessons so far avoided writing shared data in the middle of the work: each thread kept its own copy and combined it once at the end. Some problems cannot be split that cleanly. When two threads must update the same value while they work, you need a way to let only one of them in at a time. In Lecture 5 the tool for that was the mutex. OpenMP offers three tools, from easiest to most flexible: `critical`, `atomic`, and locks. This lesson shows each one, what it costs, and how to pick.
@@ -91,6 +92,61 @@ The statement under `atomic` must have one of a few simple forms, such as `x++`,
 
 `capture` is what you need to **claim** something. For example, `{ old = flag; flag = 1; }` under `atomic capture` sets the flag and tells this thread what it was before. If `old` was 0, this thread is the one that claimed it. Two threads can never both see 0.
 
+The same idea hands out **tickets**, numbers that no two threads may share, like the numbered slips at a bakery counter:
+
+```c
+int next = 0;                 /* the next free number, shared */
+#pragma omp parallel num_threads(4)
+{
+    int ticket;               /* private: this thread's number */
+    #pragma omp atomic capture
+    { ticket = next; next++; }
+    printf("thread %d got ticket %d\n", omp_get_thread_num(), ticket);
+}
+```
+
+1. Each thread reads `next` into its own `ticket` and adds 1 to `next`, in one atomic step.
+2. So the four threads get the tickets 0, 1, 2, and 3, each exactly once. Which thread gets which number changes from run to run.
+3. Without `capture`, two threads could both read 0 before either adds 1, and both would hold ticket 0.
+
+`atomic read` and `atomic write` exist for a simpler reason. A plain read of a variable that another thread is changing at the same moment is a data race, even if it looks harmless. `#pragma omp atomic read` before `snapshot = counter;` reads it safely, and `#pragma omp atomic write` before `counter = 0;` writes it safely.
+
+## Keep the protected part small
+
+Only the shared update needs protection. Work that each thread can do on its own should stay outside, where all the threads can do it at the same time. Compare two loops that add up the results of an expensive `compute(i)`:
+
+```c
+/* A: everything inside critical */
+#pragma omp parallel for
+for (int i = 0; i < n; i++) {
+    #pragma omp critical
+    {
+        int v = compute(i);
+        sum += v;
+    }
+}
+
+/* B: only the update is protected */
+#pragma omp parallel for
+for (int i = 0; i < n; i++) {
+    int v = compute(i);      /* in parallel */
+    #pragma omp atomic update
+    sum += v;                /* one thread at a time */
+}
+```
+
+Both give the right sum. But in A, the threads take turns for `compute` as well, so the loop runs no faster than on one thread. In B, every thread computes at the same time, and only the short add waits. Here `v` is declared inside the loop, so each thread has its own.
+
+:::check id=chk-shrink-critical
+In a parallel loop, each iteration runs `int v = score(i);`, which takes 1 millisecond, and then `best_total += v;`. Both lines sit inside one `#pragma omp critical` block. With 4 threads and 400 iterations, about how long does the loop take, and what is the fix?
+
+- [ ] About 100 ms, because the 4 threads share the 400 iterations
+- [x] About 400 ms, because the threads take turns for `score` too; moving `score` out of the block and protecting only the add brings it near 100 ms
+- [ ] About 400 ms, and nothing helps, because the sum must be protected
+
+Inside `critical`, only one thread at a time runs `score`, so the 400 calls run one after another. Moved outside, the 4 threads run them at the same time, and only the very short add waits its turn.
+:::
+
 :::check id=chk-atomic-scope
 Four threads each run `#pragma omp atomic` followed by `total += slow_score(id);`, where `slow_score` takes one second and `id` is the thread's number. About how long does the region take?
 
@@ -113,7 +169,58 @@ Sometimes neither tool fits: you want a separate lock for every element of an ar
 | `omp_test_lock(&L)` | Tries to take the lock **without waiting**. Returns nonzero if it got the lock, and 0 if the lock was taken. |
 | `omp_destroy_lock(&L)` | Frees the lock when you no longer need it. |
 
-As with a mutex, every thread that takes a lock must release it, and two threads that take two locks in different orders can deadlock.
+As with a mutex, every thread that takes a lock must release it.
+
+### One lock or many
+
+A **histogram** counts how many values fall into each group, called a **bin**. Say the values are 0 to 3, so there are 4 bins, and many threads count at once. One lock for the whole histogram works, but then a thread adding to bin 0 waits for a thread adding to bin 3, although they touch different counters. An array of locks, one per bin, lets those two go ahead together:
+
+```c
+omp_lock_t locks[4];
+for (int b = 0; b < 4; b++) omp_init_lock(&locks[b]);
+
+#pragma omp parallel for
+for (int i = 0; i < n; i++) {
+    int b = data[i];             /* which bin this value goes to */
+    omp_set_lock(&locks[b]);     /* wait only for threads on the same bin */
+    hist[b]++;
+    omp_unset_lock(&locks[b]);
+}
+
+for (int b = 0; b < 4; b++) omp_destroy_lock(&locks[b]);
+```
+
+More locks means fewer threads blocking each other. It does not promise a faster program: if almost every value falls into the same bin, the threads still queue for that one lock. A later lesson measures this.
+
+### Two locks in the wrong order: deadlock
+
+Sometimes one operation must change two things together, so a thread needs two locks at once. Here two threads each need locks `A` and `B`, but take them in opposite orders:
+
+```c
+/* thread 0 */                 /* thread 1 */
+omp_set_lock(&A);              omp_set_lock(&B);
+omp_set_lock(&B);              omp_set_lock(&A);
+/* work */                     /* work */
+omp_unset_lock(&B);            omp_unset_lock(&A);
+omp_unset_lock(&A);            omp_unset_lock(&B);
+```
+
+1. Thread 0 takes `A`. At the same moment, thread 1 takes `B`.
+2. Thread 0 now waits for `B`, which thread 1 holds.
+3. Thread 1 now waits for `A`, which thread 0 holds.
+4. Each waits for the other forever. This is a **deadlock**, the same trap you met with Pthreads mutexes.
+
+The fix is a rule every thread follows: always take the locks in the same order, for example `A` before `B`. Then whoever gets `A` first also gets `B`, and the other thread waits at `A` until both are free.
+
+:::check id=chk-omp-lock-order
+Thread 0 runs `omp_set_lock(&in); omp_set_lock(&out);`, and thread 1 runs `omp_set_lock(&out); omp_set_lock(&in);`. Both then release the two locks. Sometimes the program stops forever. Which change fixes it?
+
+- [ ] Make thread 1 call `omp_test_lock(&in)` instead of `omp_set_lock(&in)` and carry on either way
+- [x] Make both threads take `in` first and `out` second
+- [ ] Add one more lock that neither thread uses
+
+The program hangs when each thread holds one lock and waits for the other's. If both take `in` first, the thread that gets `in` can always get `out` too, so no circle of waiting can form. Carrying on without the lock would let both threads change the protected data at once.
+:::
 
 ## Comparing the three on one problem: visiting a graph
 
@@ -202,4 +309,4 @@ Short waits favor spinning. Long or unpredictable waits favor locks.
 
 ## What comes next
 
-The graph example started a new piece of work for each node, with no loop counter to split. The next lesson shows how OpenMP does that with tasks, starting from a simpler case: a linked list.
+Every tool here makes threads take turns on one piece of shared data. Another kind of waiting is for a whole step to finish, as when one loop must end before the next loop reads its results. The next lesson shows where OpenMP already waits for you at the end of a step, and how to skip that wait when it is not needed.
