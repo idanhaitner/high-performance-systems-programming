@@ -5,7 +5,7 @@ title: "Lecture 7 practice: OpenMP"
 ---
 
 :::learn title="How this practice works"
-This practice goes over the main ideas of the lecture with new examples: quick questions on parallel regions, shared and private variables, splitting loops, reductions, schedules, and tasks, and four coding exercises that run on real OpenMP threads.
+This practice goes over the main ideas of the lecture with new examples: quick questions on parallel regions, shared and private variables, splitting loops, reductions, schedules, protecting shared data, waiting between steps, measuring what that protection costs, and tasks, and five coding exercises that run on real OpenMP threads.
 
 In an exercise, the panel on the left says what the function must do, and you write it on the right. **Run** shows what your code prints, and **Submit** checks it against small tests. If you are stuck, open **Hints** one at a time, or use the **Reread** link to open the step's lesson.
 
@@ -111,6 +111,39 @@ A thread wants to work on item `u` only if no other thread is already working on
 - [ ] `omp_unset_lock(&locks[u])`, because it frees the item for this thread
 
 `omp_set_lock` would wait for the other thread, which is wasted time when the item is already handled. `omp_test_lock` tries without waiting, so a failed attempt tells the thread to move on.
+:::
+
+:::check id=q-omp-capture-ticket lesson=openmp-synchronization
+Three threads share `int next = 5;`. Each runs `#pragma omp atomic capture` on `{ mine = next; next += 2; }`, where `mine` is its own private `int`. Which set of values can the three copies of `mine` hold when they are done?
+
+- [ ] 5, 5, and 5, because the three threads may read `next` at the same moment
+- [x] 5, 7, and 9, in some order across the threads
+- [ ] 7, 9, and 11, because each thread adds 2 before it reads
+
+Reading `next` and adding 2 happen in one atomic step, so the threads go one after another. The first reads 5 and leaves 7, the second reads 7 and leaves 9, the third reads 9. Which thread gets which value changes from run to run.
+:::
+
+:::exercise ref=ex-omp-keep-large lesson=openmp-synchronization
+:::
+
+:::check id=q-omp-nowait-reads lesson=openmp-barriers-and-nowait
+Inside one parallel region, a `#pragma omp for nowait` loop sets `price[i] = cost[i] * 2`. Right after it, a `#pragma omp for` loop sets `total[i] = price[i] + tax[i]`. All four are different arrays. What can go wrong?
+
+- [ ] Nothing, because both loops split the iterations the same way
+- [x] A thread can start the second loop while other threads are still writing `price`, so it may read values that are not set yet
+- [ ] The program does not compile, because two `for` loops cannot share one region
+
+`nowait` removes the wait at the end of the first loop. The second loop reads `price`, so it depends on the first loop being complete. Leaving out `nowait` restores the wait.
+:::
+
+:::check id=q-omp-hot-bin lesson=openmp-histogram
+Four threads count one million values into 4 bins, with one lock per bin. On evenly spread values the loop takes 89 ms. Then 95% of the values fall into bin 0. What is most likely to happen?
+
+- [ ] It gets faster, because one bin is easier to count
+- [x] It gets slower, because almost every update now waits for the same lock
+- [ ] It stays the same, because the number of locks did not change
+
+One lock per bin only helps when threads work on different bins. With most values in bin 0, the threads queue for that one lock, as if there were a single lock.
 :::
 
 :::check id=q-omp-task-capture lesson=openmp-tasks

@@ -196,4 +196,4 @@ A simple rule: to make a loop or a recursive computation parallel with as little
 
 ## What comes next
 
-That is the end of Lecture 7. You can now start a team with `parallel`, split loops with `for`, choose `shared`, `private`, `firstprivate`, and `lastprivate`, combine results with `reduction`, balance uneven loops with `schedule`, protect shared updates with `critical`, `atomic`, and locks, and handle irregular work with tasks. The practice goes over these ideas with questions and four coding exercises.
+This sort used several tools at once: padded counters, atomic reads, and waiting. The last lesson of Lecture 7 goes back to one small job, counting values into bins, and solves it seven ways, from `critical` to private copies, to measure what each way of protecting shared data really costs.
