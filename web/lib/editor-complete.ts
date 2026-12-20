@@ -20,15 +20,18 @@ const LIBRARY: Completion[] = [
   ...KEYWORDS.map((label): Completion => ({ label, type: "keyword", boost: -2 })),
   ...TYPES.map((label): Completion => ({ label, type: "type", boost: -1 })),
   ...CONSTANTS.map((label): Completion => ({ label, type: "constant", boost: -1 })),
-  ...C_REFERENCE.map(
-    (f): Completion => ({
-      label: f.name,
-      type: "function",
-      detail: ` ${f.header}`,
-      info: `${f.signature}\n\n${f.does}`,
-      // Typing "(" is the usual next key, so the call arrives without one.
-      apply: f.name,
-    }),
+  // Only names that are one identifier, such as strlen or omp_get_wtime: "sqrt / pow" offers both, a pragma offers none.
+  ...C_REFERENCE.flatMap((f) =>
+    f.name.split(" / ").filter((name) => /^[A-Za-z_]\w*$/.test(name)).map(
+      (name): Completion => ({
+        label: name,
+        type: "function",
+        detail: ` ${f.header}`,
+        info: `${f.signature}\n\n${f.does}`,
+        // Typing "(" is the usual next key, so the call arrives without one.
+        apply: name,
+      }),
+    ),
   ),
 ];
 

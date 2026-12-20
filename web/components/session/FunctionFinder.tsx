@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { findFunctions, SUGGESTIONS, type CFunction } from "@/lib/c-reference";
+import { findFunctions, sourceLabel, SUGGESTIONS, type CFunction } from "@/lib/c-reference";
 
 // A magnifying glass with a small "f" in it: look up a function.
 function FinderMark() {
@@ -29,7 +29,7 @@ function Card({ entry }: { entry: CFunction }) {
     <article className="finder-card">
       <div className="finder-card-head">
         <code className="finder-name">{entry.name}</code>
-        <span className="finder-header">{entry.header === "built in" ? "built in" : `#include ${entry.header}`}</span>
+        <span className="finder-header">{sourceLabel(entry.header)}</span>
       </div>
       <p>{entry.does}</p>
       <code className="finder-signature">{entry.signature}</code>
@@ -41,7 +41,7 @@ function Card({ entry }: { entry: CFunction }) {
   );
 }
 
-// A floating button over the code that opens a small finder: say what you need, get the C function for it.
+// A floating button over the code that opens a small finder: say what you need, get the C function or syntax for it.
 export function FunctionFinder() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -74,7 +74,7 @@ export function FunctionFinder() {
           ref={panel}
           className="finder-panel"
           role="dialog"
-          aria-label="Find a C function"
+          aria-label="Find C, OpenMP, or CUDA syntax"
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.stopPropagation();
@@ -84,10 +84,10 @@ export function FunctionFinder() {
           <div className="finder-head">
             <span className="finder-badge"><FinderMark /></span>
             <div>
-              <p className="finder-title">Function finder</p>
-              <p className="finder-sub">Say what you need to do, in plain words.</p>
+              <p className="finder-title">Syntax finder</p>
+              <p className="finder-sub">C, threads, OpenMP, and CUDA. Say what you need to do, or type a name.</p>
             </div>
-            <button type="button" className="finder-close" onClick={close} aria-label="Close the function finder">
+            <button type="button" className="finder-close" onClick={close} aria-label="Close the syntax finder">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" strokeWidth="2" strokeLinecap="round" /></svg>
             </button>
           </div>
@@ -95,7 +95,7 @@ export function FunctionFinder() {
             ref={input}
             className="finder-input"
             type="search"
-            placeholder="copy a string, free memory…"
+            placeholder="copy a string, parallel for, cudaMemcpy…"
             aria-label="What do you need to do?"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -111,14 +111,14 @@ export function FunctionFinder() {
                 ))}
               </div>
             ) : results.length === 0 ? (
-              <p className="finder-empty">Nothing here for &ldquo;{query}&rdquo;. Try a plainer word, like copy, length, compare, or print.</p>
+              <p className="finder-empty">Nothing here for &ldquo;{query}&rdquo;. Try a plainer word, like copy, lock, loop, or print.</p>
             ) : (
               <ol className="finder-results">
                 {results.map((entry) => <li key={entry.name}><Card entry={entry} /></li>)}
               </ol>
             )}
           </div>
-          <p className="finder-foot">A built-in C reference. It runs in this page and sends nothing anywhere.</p>
+          <p className="finder-foot">A built-in reference. It runs in this page and sends nothing anywhere.</p>
         </div>
       )}
       <button
@@ -126,8 +126,8 @@ export function FunctionFinder() {
         type="button"
         className="finder-button"
         aria-expanded={open}
-        aria-label={open ? "Close the function finder" : "Find a C function"}
-        title="Find a C function"
+        aria-label={open ? "Close the syntax finder" : "Find C, OpenMP, or CUDA syntax"}
+        title="Find C, OpenMP, or CUDA syntax"
         onClick={() => (open ? close() : setOpen(true))}
       >
         <FinderMark />
