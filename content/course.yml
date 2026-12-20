@@ -63,6 +63,8 @@ changelog:
     note: Added Lecture 8, GPUs and CUDA, as eleven lessons on what a graphics card is good at, how its threads are grouped and find their data, writing and starting a kernel, copying data to the card and back, timing GPU work and why a fast kernel can still lose, the card's memories and coalesced reads, shared memory with barriers and bank conflicts, tiled matrix multiplication, occupancy and warp divergence, pinned memory, and CUDA streams. Its practice has 13 questions and four coding exercises in plain C that play the role of the GPU.
   - date: 2026-12-20
     note: Brought the ninth practice session (Tutorial 9) into Lecture 7 as two new lessons. One shows the waits OpenMP adds at the end of a loop and how to skip them with nowait when nothing depends on them. The other counts values into bins seven ways, from critical sections to private copies, and compares measured times. The lesson on critical, atomic, and locks gained tickets with atomic capture, keeping the protected part small, one lock per bin, and taking two locks in the same order. The practice has three more questions and a fifth coding exercise.
+  - date: 2026-12-20
+    note: Shortened the Lecture 7 practice to 15 steps, 10 quick questions and four coding exercises, by dropping questions whose idea another step already tests. The editor in coding steps also gained a syntax finder. Type what you want to do, such as "copy a string" or "parallel for", and it shows the C, Pthreads, OpenMP, or CUDA line that does it, with a short example.
 lectures:
   - id: lecture-1
     number: 1
