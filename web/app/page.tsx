@@ -80,7 +80,7 @@ const STEPS = [
 const BENEFITS = [
   { tone: "mint", title: "Made for a first read", body: "You do not need to know C, bits, or memory yet. The lessons start from zero and build up in order." },
   { tone: "card", title: "Follows the course", body: "Lessons cover the course in order, with the same terms and the same examples, so each new idea builds on the last." },
-  { tone: "coral", title: "Code without setup", body: "The editor sends your code to Compiler Explorer, a free website that turns C into a program and runs it. You can run C from any browser without installing anything." },
+  { tone: "coral", title: "Code without setup", body: "The editor sends your code to Compiler Explorer, a free website that turns C into a program and runs it. You can run C from any browser without installing anything. Forgot how to write a call? A finder beside the editor looks it up, with a short example." },
   { tone: "sun", title: "Your place is saved", body: "Solved checks and your last lesson stay in this browser. There is no account to make and nothing to sign in to." },
 ];
 

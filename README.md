@@ -20,7 +20,7 @@ The course has 8 lectures and 3 reviews. Together they cover every subject in th
 | 4. Code optimization | 7 | 6 | 4 |
 | 5. Threads in C | 8 | 6 | 4 |
 | 6. Cache coherence | 7 | 11 | 2 |
-| 7. OpenMP | 8 | 11 | 4 |
+| 7. OpenMP | 10 | 10 | 4 |
 | 8. GPUs and CUDA | 11 | 13 | 4 |
 
 | Review | Comes after | Covers |
@@ -129,7 +129,7 @@ Each review has 13 questions and 2 coding exercises.
 
 - **Lessons** explain one idea at a time, with figures and worked examples. Questions sit beside or inside the text.
 - **Practice** walks through a lecture one step at a time: reasoning questions, small code questions, and larger exercises.
-- **Coding exercises** open in an editor in the page. **Run** shows what your code prints, and **Submit** checks it against test cases. Hints and a full solution are there if you get stuck, and an **Assembly** tab shows the machine instructions the compiler made.
+- **Coding exercises** open in an editor in the page. **Run** shows what your code prints, and **Submit** checks it against test cases. Hints and a full solution are there if you get stuck, and an **Assembly** tab shows the machine instructions the compiler made. A **syntax finder** beside the editor looks up the C library functions, Pthreads calls, OpenMP lines, and CUDA calls the course uses, each with a short example.
 - **Reviews** sit between lectures: after Lecture 2, after Lecture 4, and after Lecture 6. Each one mixes questions from every lecture it covers, so you have to recall which idea fits, and the link back to the lesson appears only after you answer. Getting through a review means you are ready to move on.
 - **Search and a glossary** let you look up any term.
 
